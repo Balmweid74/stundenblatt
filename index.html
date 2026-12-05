@@ -56,6 +56,7 @@
     flex-wrap: wrap;
   }
   .config-bar label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .config-bar strong { font-size: 13px; color: var(--text); }
   .config-bar input[type=number], .config-bar input[type=text] {
     width: 72px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
     font-size: 13px; color: var(--text); background: var(--card);
@@ -66,7 +67,9 @@
   }
 
   /* Layout */
-  .main { display: flex; gap: 0; height: calc(100vh - 161px); }
+  /* The month view fills the rest of the window, also when the settings bar wraps */
+  #page-time.active { display: flex; flex-direction: column; height: calc(100vh - 41px); }
+  .main { display: flex; gap: 0; flex: 1; min-height: 0; }
 
   /* Navigation between the time sheet and the tools */
   .top-nav { display: flex; gap: 4px; height: 41px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--border); }
@@ -332,7 +335,8 @@
     .config-bar.open { display: flex; }
     .config-bar input[type=number], .config-bar input[type=text] { font-size: 16px; padding: 6px 8px; }
 
-    .main { flex-direction: column; height: auto; }
+    #page-time.active { display: block; height: auto; }
+    .main { flex-direction: column; }
     .months-sidebar { width: 100%; min-width: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: none; border-bottom: 1px solid var(--border); scrollbar-width: none; }
     .month-tab { flex-shrink: 0; border-left: none; border-bottom: 3px solid transparent; min-width: 70px; padding: 8px 12px; }
     .month-tab.active { border-bottom-color: var(--accent); border-left-color: transparent; }
@@ -420,7 +424,8 @@
 
   @media print {
     .months-sidebar, .config-bar, .project-bar, .actions, .app-header, .block-edit, .top-nav, .tool-bar { display: none !important; }
-    .main { height: auto; display: block; }
+    #page-time.active { display: block; height: auto; }
+    .main { display: block; }
     .content { overflow: visible; padding: 0; }
     .month-table-wrap { border: 1px solid var(--border); }
   }
@@ -438,7 +443,7 @@
 <div class="app-header">
   <div>
     <!-- raise the number with every new version -->
-    <h1>📋 Stundenblatt <span class="app-version">V13</span></h1>
+    <h1>📋 Stundenblatt <span class="app-version">V14</span></h1>
     <div class="subtitle">Arbeitszeiterfassung</div>
   </div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
@@ -457,6 +462,7 @@
   <label>Pensum (%):
     <input type="number" id="cfgPensum" value="100" min="10" max="100" step="10" onchange="recalcAll()">
   </label>
+  <label title="Soll pro Woche ohne Feiertage, nach Pensum">Wochenarbeitszeit: <strong id="weekTargetLabel">41:00</strong></label>
   <label>AZG Pause ab (h):
     <input type="number" id="cfgPauseAfter" value="5" min="1" max="8" step="0.5" onchange="recalcAll()">
   </label>
@@ -975,6 +981,7 @@ function renderContent() {
   } else {
     renderMonth(content, activeMonth);
   }
+  document.getElementById('weekTargetLabel').textContent = minToHHMM(Math.round(FULL_DAY_MINS * 5 * state.pensum));
   syncCarryFields();
 }
 
