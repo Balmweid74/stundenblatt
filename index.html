@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3b82f6">
+<title>Stundenblatt 2026</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e2e8f0;
+    --muted: #6b7280;
+    --accent: #3b82f6;
+    --accent-light: #1e2d4a;
+    --green: #22c55e;
+    --green-bg: #0d2318;
+    --red: #f87171;
+    --red-bg: #2d1515;
+    --yellow: #fbbf24;
+    --yellow-bg: #2d2008;
+    --weekend: #13151f;
+    --holiday: #1e1a0d;
+    --sick: #1e0d1a;
+    --radius: 10px;
+    --shadow: 0 1px 6px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* Header */
+  .app-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  }
+  .app-header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .app-header .subtitle { font-size: 12px; opacity: 0.8; }
+
+  /* Config panel */
+  .config-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .config-bar label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .config-bar input[type=number], .config-bar input[type=text] {
+    width: 72px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; color: var(--text); background: var(--card);
+  }
+  .config-bar input[type=time] {
+    padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; color: var(--text); background: var(--card);
+  }
+
+  /* Layout */
+  .main { display: flex; gap: 0; height: calc(100vh - 120px); }
+
+  /* Month tabs sidebar */
+  .months-sidebar {
+    width: 110px;
+    min-width: 110px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .month-tab {
+    padding: 12px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .month-tab:hover { background: var(--accent-light); color: var(--accent); }
+  .month-tab.active { background: var(--accent-light); color: var(--accent); border-left-color: var(--accent); font-weight: 700; }
+  .month-tab .month-saldo {
+    font-size: 11px;
+    font-weight: 400;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Content area */
+  .content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  /* Summary cards */
+  .summary-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    flex: 1;
+    min-width: 140px;
+    box-shadow: var(--shadow);
+  }
+  .summary-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .summary-card .value { font-size: 22px; font-weight: 700; }
+  .summary-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .value.pos { color: var(--green); }
+  .value.neg { color: var(--red); }
+  .value.neutral { color: var(--text); }
+
+  /* Project allocation bar */
+  .project-bar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .project-bar summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .proj-row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .proj-input { width: 260px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: var(--card); }
+  .proj-input.code { width: 130px; }
+  .entry-form .proj-input { color-scheme: dark; }
+  .entry-form .proj-row { align-items: center; }
+  .entry-label { font-size: 12px; color: var(--muted); }
+  .proj-input.entry-time { width: 90px; text-align: center; font-family: 'Courier New', monospace; }
+  .entry-info { margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .entry-info.warn { color: var(--yellow); }
+  .block-list { font-family: 'Courier New', monospace; margin-right: 8px; }
+  .block-edit { padding: 2px 8px; font-size: 11px; }
+  .proj-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
+  .project-segments { display: flex; height: 24px; border-radius: 6px; overflow: hidden; gap: 2px; }
+  .project-seg { display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 600; min-width: 20px; overflow: hidden; white-space: nowrap; transition: flex 0.3s; }
+  .project-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Time table */
+  .month-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .month-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .month-table th {
+    background: #13151f;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .month-table td { padding: 7px 10px; border-bottom: 1px solid #22253a; vertical-align: middle; }
+  .month-table tr:last-child td { border-bottom: none; }
+  .month-table tr.weekend td { background: var(--weekend); color: var(--muted); }
+  .month-table tr.holiday td { background: var(--holiday); }
+  .month-table tr.sick td { background: var(--sick); }
+  .month-table tr.transferred td { background: var(--green-bg); }
+  .month-table tr.week-total td { background: #1a2040; font-weight: 600; border-top: 2px solid #2a3860; border-bottom: 2px solid #2a3860; font-size: 12px; }
+  .month-table tr.month-total-row td { background: var(--accent-light); font-weight: 700; border-top: 2px solid var(--accent); }
+
+  .day-col { font-weight: 600; white-space: nowrap; }
+  .day-num { color: var(--muted); font-size: 11px; margin-left: 2px; }
+
+  .time-input {
+    width: 56px;
+    padding: 3px 5px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+    background: transparent;
+    color: var(--text);
+    text-align: center;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .time-input:hover { border-color: #3a3d4a; background: #22253a; }
+  .time-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+  .time-input.invalid { border-color: var(--red) !important; background: var(--red-bg) !important; }
+  .time-input.azg-warn { border-color: var(--yellow) !important; background: var(--yellow-bg) !important; color: var(--yellow) !important; }
+  .azg-hint { font-size: 10px; color: var(--yellow); display: block; margin-top: 1px; white-space: nowrap; cursor: pointer; }
+  .azg-hint:hover { text-decoration: underline; }
+  .pause-warn { font-size: 11px; color: var(--red); font-weight: 600; white-space: nowrap; }
+  .pause-ok { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  .saldo-cell { font-family: 'Courier New', monospace; font-weight: 600; text-align: right; }
+  .saldo-cell.pos { color: var(--green); }
+  .saldo-cell.neg { color: var(--red); }
+
+  .kw-badge { background: #22253a; border-radius: 10px; padding: 1px 7px; font-size: 10px; color: var(--muted); font-weight: 600; }
+  .feiertag-check { cursor: pointer; accent-color: var(--accent); }
+  .transfer-check { cursor: pointer; accent-color: var(--green); }
+
+  .remark-input {
+    width: 100%;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 12px;
+    background: transparent;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .remark-input:hover { border-color: var(--border); background: #f9fafb; }
+  .remark-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
+
+  /* Project columns */
+  .proj-pct {
+    width: 44px;
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: center;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    transition: all 0.15s;
+  }
+  .proj-pct:hover { border-color: #3a3d4a; background: #22253a; }
+  .proj-pct:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
+  .proj-pct.over { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+  .pct-warn { display: block; font-size: 10px; color: var(--red); font-weight: 600; white-space: nowrap; }
+
+  .proj-h { font-size: 12px; color: var(--muted); font-family: 'Courier New', monospace; min-width: 42px; display: inline-block; text-align: right; }
+
+  /* Project header columns */
+  .proj-header { font-size: 10px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Button strip */
+  .actions { margin-bottom: 16px; }
+  .actions summary { cursor: pointer; width: max-content; font-size: 12px; color: var(--muted); }
+  .btn-strip { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .btn { padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-ghost { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .month-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+
+  .ist-col { font-family: 'Courier New', monospace; }
+
+  /* AZG warning */
+  .azg-warn { color: var(--yellow); font-size: 11px; }
+
+  /* Annual summary */
+  .annual-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .annual-month-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .annual-month-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .annual-month-card .row { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; }
+  .annual-month-card .row span:last-child { font-family: 'Courier New', monospace; font-weight: 600; }
+
+  /* Scrollable columns for many projects */
+  .table-scroll { overflow-x: auto; }
+
+  .print-btn { display: inline-block; }
+  .phone-only { display: none; }
+
+  /* Phone, upright or sideways. The same query is used in the script (PHONE_QUERY) */
+  @media screen and (max-width: 700px), screen and (max-height: 500px) and (pointer: coarse) {
+    .app-header { padding: 10px 12px; gap: 8px; }
+    .app-header .subtitle { display: none; }
+    .app-header .btn { padding: 6px 10px; }
+    .print-btn { display: none; }
+    .phone-only { display: inline-block; }
+    .config-bar { display: none; padding: 12px; gap: 12px; }
+    .config-bar.open { display: flex; }
+    .config-bar input[type=number], .config-bar input[type=text] { font-size: 16px; padding: 6px 8px; }
+
+    .main { flex-direction: column; height: auto; }
+    .months-sidebar { width: 100%; min-width: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: none; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .month-tab { flex-shrink: 0; border-left: none; border-bottom: 3px solid transparent; min-width: 70px; padding: 8px 12px; }
+    .month-tab.active { border-bottom-color: var(--accent); border-left-color: transparent; }
+    .content { padding: 12px; overflow: visible; min-width: 0; }
+    .month-title { margin-bottom: 10px; }
+
+    .summary-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .summary-card { min-width: 0; padding: 8px 10px; }
+    .summary-card .label { font-size: 10px; letter-spacing: 0; margin-bottom: 2px; }
+    .summary-card .value { font-size: 18px; }
+    .project-bar { padding: 12px; margin-bottom: 12px; }
+    .project-bar summary, .actions summary { padding: 4px 0; }
+
+    .btn { min-height: 40px; }
+    .proj-input { font-size: 16px; padding: 8px; max-width: 100%; }
+    .project-bar .proj-row .proj-input:not(.code):not(.entry-time) { flex: 1; width: 0; min-width: 120px; }
+    .proj-input.code { width: 110px; }
+    .entry-form .proj-input.code { width: 170px; }
+    .proj-input.entry-time { width: 100px; }
+
+    /* Table rows become cards, one per day */
+    .month-table-wrap { background: none; border: none; box-shadow: none; overflow: visible; }
+    .table-scroll { overflow: visible; }
+    .month-table, .month-table tbody { display: block; }
+    .month-table thead { display: none; }
+    .month-table tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 6px; padding: 4px; }
+    .month-table tr.weekend { display: none; }
+    .month-table tr.holiday { background: var(--holiday); }
+    .month-table tr.sick { background: var(--sick); }
+    .month-table tr.transferred { background: var(--green-bg); }
+    .month-table tr.week-total { background: #1a2040; border-color: #2a3860; margin-bottom: 14px; }
+    .month-table tr.month-total-row { background: var(--accent-light); border-color: var(--accent); }
+    .month-table tr td { display: block; padding: 5px 4px; min-width: 0; }
+    .month-table tr[class] td { border: none; background: none; }
+    .month-table tr td:empty, .month-table td[data-col=kw] { display: none; }
+    .month-table tr.week-total td[data-col=kw] { display: block; }
+    .month-table tr.week-total td[data-col=day] { grid-column: span 3; }
+    .month-table tr.week-total td[data-col=ph]:has(.proj-h:empty) { display: none; }
+    .month-table tr.month-total-row td[data-col=kw] { display: block; grid-column: 1 / -1; }
+    .month-table td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saldo-cell { text-align: left; }
+
+    /* A closed day shows only date, worked time and saldo */
+    .month-table tr.day-row:not(.open) td:not([data-col=day]):not([data-col=ist]):not([data-col=saldo]) { display: none; }
+    .month-table tr.day-row td { order: 9; }
+    .month-table tr.day-row td[data-col=day] { order: 1; grid-column: 1 / 3; align-self: center; font-size: 15px; cursor: pointer; }
+    .month-table tr.day-row td[data-col=day]::after { content: ' ▸'; color: var(--muted); }
+    .month-table tr.day-row.open td[data-col=day]::after { content: ' ▾'; }
+    .month-table tr.day-row:has(.pause-warn, .azg-hint, .pct-warn) td[data-col=day]::after { content: ' ⚠ ▸'; color: var(--yellow); }
+    .month-table tr.day-row.open:has(.pause-warn, .azg-hint, .pct-warn) td[data-col=day]::after { content: ' ⚠ ▾'; }
+    .month-table tr.day-row td[data-col=ist] { order: 2; grid-column: 3; cursor: pointer; }
+    .month-table tr.day-row td[data-col=saldo] { order: 3; grid-column: 4; cursor: pointer; }
+    .month-table tr.day-row td[data-col=start], .month-table tr.day-row td[data-col=lunch1],
+    .month-table tr.day-row td[data-col=lunch2], .month-table tr.day-row td[data-col=end] { order: 4; }
+    .month-table tr.day-row td[data-col=blocks] { order: 4; grid-column: 1 / -1; }
+    .month-table tr.day-row td[data-col=soll] { order: 5; grid-column: span 2; }
+    .month-table tr.day-row td[data-col=cumul] { order: 6; grid-column: span 2; }
+    .month-table tr.day-row td[data-col=feier], .month-table tr.day-row td[data-col=sick],
+    .month-table tr.day-row td[data-col=vac], .month-table tr.day-row td[data-col=trans] { order: 7; text-align: center; }
+    .month-table tr.day-row td[data-col=remark] { order: 8; grid-column: 1 / -1; }
+    .month-table tr.day-row td[data-col=pct] { grid-column: 1 / 4; }
+    .month-table tr.day-row td[data-col=ph] { grid-column: 4; }
+    .month-table tr.day-row td[data-col=ph]::before { content: '\00a0'; }
+
+    .time-input, .proj-pct { width: 100%; font-size: 16px; padding: 8px 2px; border-color: var(--border); }
+    .remark-input { font-size: 16px; padding: 8px; border-color: var(--border); }
+    .remark-input:hover:not(:focus) { background: transparent; }
+    .month-table input[type=checkbox] { width: 22px; height: 22px; margin-top: 4px; }
+    .azg-hint, .pause-warn, .pct-warn { white-space: normal; }
+    .block-list { display: block; margin-bottom: 4px; }
+  }
+
+  @media print {
+    .months-sidebar, .config-bar, .project-bar, .actions, .app-header, .block-edit { display: none !important; }
+    .main { height: auto; display: block; }
+    .content { overflow: visible; padding: 0; }
+    .month-table-wrap { border: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <h1>📋 Stundenblatt</h1>
+    <div class="subtitle">Arbeitszeiterfassung</div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+    <label style="color:#fff;font-size:13px;">Jahr: <strong id="yearLabel">2026</strong></label>
+    <label style="color:#fff;font-size:13px;">Pensum: <strong id="pensumLabel">100%</strong></label>
+    <button class="btn btn-ghost" id="backupStatus" hidden></button>
+    <button class="btn btn-ghost print-btn" onclick="window.print()">🖨 Drucken</button>
+    <button class="btn btn-ghost phone-only" onclick="document.querySelector('.config-bar').classList.toggle('open')">⚙ Einstellungen</button>
+  </div>
+</div>
+
+<div class="config-bar">
+  <label>Jahr:
+    <input type="number" id="cfgYear" value="2026" min="2020" max="2030" onchange="rebuildApp()">
+  </label>
+  <label>Pensum (%):
+    <input type="number" id="cfgPensum" value="100" min="10" max="100" step="10" onchange="recalcAll()">
+  </label>
+  <label>AZG Pause ab (h):
+    <input type="number" id="cfgPauseAfter" value="5" min="1" max="8" step="0.5" onchange="recalcAll()">
+  </label>
+  <label>Pause Dauer (min):
+    <input type="number" id="cfgPauseDur" value="30" min="15" max="60" step="5" onchange="recalcAll()">
+  </label>
+  <label><span class="carry-label"></span> +:
+    <input type="text" id="cfgSaldoPlus" inputmode="decimal" value="00:00" placeholder="hh:mm" style="width:64px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;" onchange="setCarry(this, 1)">
+  </label>
+  <label><span class="carry-label"></span> -:
+    <input type="text" id="cfgSaldoMinus" inputmode="decimal" value="00:00" placeholder="hh:mm" style="width:64px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;" onchange="setCarry(this, -1)">
+  </label>
+  <button class="btn btn-ghost" id="carryAuto" onclick="resetCarry()" hidden>↺ von Hand – wieder automatisch</button>
+</div>
+
+<div class="main">
+  <div class="months-sidebar" id="monthsSidebar"></div>
+  <div class="content" id="mainContent"></div>
+</div>
+
+<script>
+// =====================================================================
+// DATA MODEL
+// =====================================================================
+
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WEEKDAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const WEEKDAYS_SHORT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+
+// Project colors, readable on the dark background; red and yellow come late as they also mean "warning"
+const PROJ_COLORS = [
+  '#60a5fa','#4ade80','#f472b6','#fb923c','#c084fc','#22d3ee',
+  '#a3e635','#818cf8','#2dd4bf','#e879f9','#facc15','#f87171'
+];
+
+// The first color no other project has; beyond the list further hues are generated
+function nextProjectColor(projects) {
+  const used = new Set(projects.map(p => p.color));
+  let color = PROJ_COLORS.find(c => !used.has(c));
+  for (let n = projects.length; !color || used.has(color); n++) {
+    color = `hsl(${Math.round(n * 137.5) % 360}, 75%, 68%)`;
+  }
+  return color;
+}
+
+// Global state
+let state = {
+  year: 2026,
+  pensum: 1.0,
+  pauseAfterH: 5,
+  pauseDurMin: 30,
+  saldoCarryoverPlus: 0,
+  saldoCarryoverMinus: 0, // in minutes
+  monthCarry: Array(12).fill(null), // carry-over set by hand per month (minutes); null = from the month before
+  currentMonth: 0,
+  months: [], // array of month data objects
+  projects: [] // entered by the user: { name, code }
+};
+
+// =====================================================================
+// TIME HELPERS
+// =====================================================================
+
+function minToHHMM(totalMins) {
+  const neg = totalMins < 0;
+  const abs = Math.abs(totalMins);
+  const h = Math.floor(abs / 60);
+  const m = Math.round(abs % 60);
+  return (neg ? '-' : '') + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+
+function hhmmToMin(str) {
+  if (!str) return 0;
+  const parts = str.split(':');
+  if (parts.length < 2) return 0;
+  return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+}
+
+function calcWorkMins(start, endAM, startPM, end, pauseAfterH, pauseDurMin) {
+  // Returns: istMins, pauseActualMins, pauseShortfallMins, blockAMmins, blockPMmins
+  if (!start || !end) return { istMins: 0, pauseActualMins: 0, pauseShortfallMins: 0, blockAMMins: 0, blockPMMins: 0 };
+
+  const sMin = hhmmToMin(start);
+  const eMin = hhmmToMin(end);
+  if (eMin <= sMin) return { istMins: 0, pauseActualMins: 0, pauseShortfallMins: 0, blockAMMins: 0, blockPMMins: 0 };
+
+  let istMins, pauseActualMins, blockAMMins, blockPMMins;
+
+  if (endAM && startPM) {
+    const bStart = hhmmToMin(endAM);   // end of morning = start of break
+    const bEnd   = hhmmToMin(startPM); // start of afternoon = end of break
+    blockAMMins = Math.max(0, bStart - sMin);
+    blockPMMins = Math.max(0, eMin - bEnd);
+    pauseActualMins = Math.max(0, bEnd - bStart);
+    istMins = blockAMMins + blockPMMins;
+  } else {
+    // No explicit break times: auto-deduct if over threshold
+    blockAMMins = eMin - sMin;
+    blockPMMins = 0;
+    pauseActualMins = 0;
+    if (blockAMMins > pauseAfterH * 60) {
+      istMins = blockAMMins - pauseDurMin;
+      pauseActualMins = pauseDurMin;
+    } else {
+      istMins = blockAMMins;
+    }
+  }
+
+  const pauseShortfallMins = Math.max(0, pauseDurMin - pauseActualMins);
+
+  return {
+    istMins: Math.max(0, istMins),
+    pauseActualMins,
+    pauseShortfallMins,
+    blockAMMins,
+    blockPMMins
+  };
+}
+
+// =====================================================================
+// CALENDAR GENERATION
+// =====================================================================
+
+function getCalendarWeekISO(date) {
+  const d = new Date(date);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+  const yearStart = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function buildMonthDays(year, monthIdx) {
+  // monthIdx: 0=Jan, 11=Dez
+  const days = [];
+  const d = new Date(year, monthIdx, 1);
+  while (d.getMonth() === monthIdx) {
+    days.push({
+      date: new Date(d),
+      dayOfWeek: d.getDay(), // 0=Sun, 6=Sat
+      kw: getCalendarWeekISO(d),
+      isWeekend: d.getDay() === 0 || d.getDay() === 6,
+    });
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+function getSwissHolidays(year) {
+  // Swiss national holidays (federal + common cantons)
+  const holidays = new Set();
+  const add = (m, d) => holidays.add(`${year}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+
+  // Fixed holidays
+  add(1,1);   // Neujahr
+  add(1,2);   // Berchtoldstag
+  add(5,1);   // Tag der Arbeit
+  add(8,1);   // Nationalfeiertag
+  add(12,25); // Weihnachten
+  add(12,26); // Stephanstag
+
+  // Easter-based holidays
+  const easter = getEasterDate(year);
+  const addEaster = (offset) => {
+    const d = new Date(easter);
+    d.setDate(d.getDate() + offset);
+    holidays.add(d.toISOString().slice(0,10));
+  };
+  addEaster(-2);  // Karfreitag
+  addEaster(0);   // Ostern
+  addEaster(1);   // Ostermontag
+  addEaster(39);  // Auffahrt
+  addEaster(49);  // Pfingstsonntag
+  addEaster(50);  // Pfingstmontag
+
+  return holidays;
+}
+
+function getEasterDate(year) {
+  const f = Math.floor;
+  const G = year % 19, C = f(year / 100);
+  const H = (C - f(C/4) - f((8*C+13)/25) + 19*G + 15) % 30;
+  const I = H - f(H/28)*(1 - f(29/(H+1))*f((21-G)/11));
+  const J = (year + f(year/4) + I + 2 - C + f(C/4)) % 7;
+  const L = I - J;
+  const m = 3 + f((L+40)/44);
+  const d = L + 28 - 31*f(m/4);
+  return new Date(year, m-1, d);
+}
+
+// =====================================================================
+// STATE INITIALIZATION
+// =====================================================================
+
+function initState() {
+  const y = parseInt(document.getElementById('cfgYear').value);
+  const holidays = getSwissHolidays(y);
+
+  state.year = y;
+  state.pensum = parseInt(document.getElementById('cfgPensum').value) / 100;
+  state.pauseAfterH = parseFloat(document.getElementById('cfgPauseAfter').value);
+  state.pauseDurMin = parseFloat(document.getElementById('cfgPauseDur').value);
+
+  // Build month objects if not exists
+  if (!state.months || state.months.length === 0) {
+    state.months = MONTHS.map((name, idx) => {
+      const days = buildMonthDays(y, idx);
+      return {
+        name,
+        idx,
+        days: days.map(d => {
+          const dateStr = d.date.toISOString().slice(0,10);
+          return {
+            date: d.date,
+            dateStr,
+            dayOfWeek: d.dayOfWeek,
+            kw: d.kw,
+            isWeekend: d.isWeekend,
+            isHoliday: holidays.has(dateStr),
+            isFeiertag: false, // user-marked Feiertag (bezahlt)
+            isSick: false,
+            isVacation: false,
+            isTransferred: false, // ticked manually by the user
+            startAM: '',
+            endAM: '',
+            startPM: '',
+            endPM: '',
+            blocks: [], // {from, to}; only used for more than two work blocks
+            remark: '',
+            projPct: state.projects.map(() => 0), // % per project
+          };
+        }),
+      };
+    });
+
+    // All times start empty — user enters manually
+  }
+
+  document.getElementById('yearLabel').textContent = y;
+  document.getElementById('pensumLabel').textContent = Math.round(state.pensum * 100) + '%';
+}
+
+// =====================================================================
+// CALCULATIONS
+// =====================================================================
+
+const FULL_DAY_MINS = 492; // 08:12 at 100%
+
+// The target follows the pensum. Rounding is spread over Monday to Friday, so that a
+// whole week adds up exactly (80% = 32:48), with single days differing by one minute.
+function getDayTargetMins(day) {
+  if (day.isWeekend) return 0;
+  const daily = FULL_DAY_MINS * state.pensum;
+  return Math.round(daily * day.dayOfWeek) - Math.round(daily * (day.dayOfWeek - 1));
+}
+
+const dailyTargetText = () => minToHHMM(Math.round(FULL_DAY_MINS * state.pensum));
+
+// Worked time of a day: from the block list if there is one, else from the four time fields
+function workOf(day) {
+  if (!day.blocks.length) {
+    return calcWorkMins(day.startAM, day.endAM, day.startPM, day.endPM, state.pauseAfterH, state.pauseDurMin);
+  }
+  const istMins = day.blocks.reduce((sum, b) => sum + hhmmToMin(b.to) - hhmmToMin(b.from), 0);
+  const pauseActualMins = hhmmToMin(day.blocks[day.blocks.length - 1].to) - hhmmToMin(day.blocks[0].from) - istMins;
+  return { istMins, pauseActualMins, pauseShortfallMins: Math.max(0, state.pauseDurMin - pauseActualMins), blockAMMins: 0, blockPMMins: 0 };
+}
+
+function calcDay(day) {
+  if (day.isWeekend) {
+    return { istMins: 0, sollMins: 0, saldoMins: 0, pauseActualMins: 0, pauseShortfallMins: 0, blockAMMins: 0, blockPMMins: 0 };
+  }
+  // Holidays have no target, so any time worked there counts as extra time
+  if (day.isHoliday || day.isFeiertag) {
+    const worked = workOf(day);
+    return { ...worked, sollMins: 0, saldoMins: worked.istMins };
+  }
+  const sollMins = getDayTargetMins(day);
+
+  if (day.isSick || day.isVacation) {
+    return { istMins: sollMins, sollMins, saldoMins: 0, pauseActualMins: state.pauseDurMin, pauseShortfallMins: 0, blockAMMins: 0, blockPMMins: 0 };
+  }
+
+  const r = workOf(day);
+
+  return {
+    istMins: r.istMins,
+    sollMins,
+    saldoMins: r.istMins - sollMins,
+    pauseActualMins: r.pauseActualMins,
+    pauseShortfallMins: r.pauseShortfallMins,
+    blockAMMins: r.blockAMMins,
+    blockPMMins: r.blockPMMins,
+  };
+}
+
+function calcMonthStats(monthIdx) {
+  const m = state.months[monthIdx];
+  let totalIst = 0, totalSoll = 0;
+  m.days.forEach(d => {
+    const r = calcDay(d);
+    totalIst += r.istMins;
+    totalSoll += r.sollMins;
+  });
+  return { totalIst, totalSoll, saldo: totalIst - totalSoll };
+}
+
+function calcCumulativeSaldo() {
+  // Saldo Gesamt runs across months
+  // Start with carryover (plus - minus)
+  let running = state.saldoCarryoverPlus - state.saldoCarryoverMinus; // minutes
+  const monthSaldos = [];
+  for (let i = 0; i < 12; i++) {
+    const { saldo } = calcMonthStats(i);
+    // A value set by hand restarts the running saldo from that month on
+    if (i > 0 && state.monthCarry[i] !== null) running = state.monthCarry[i];
+    const carry = running;
+    running += saldo;
+    monthSaldos.push({ carry, monthSaldo: saldo, cumulSaldo: running });
+  }
+  return monthSaldos;
+}
+
+// =====================================================================
+// CARRY-OVER: January starts with the year value, every other month with the month before
+// =====================================================================
+
+// The two fields in the settings bar always show the month on screen (annual view: January)
+function syncCarryFields() {
+  const month = Math.max(0, activeMonth);
+  const { carry } = calcCumulativeSaldo()[month];
+  document.getElementById('cfgSaldoPlus').value = minToHHMM(Math.max(0, carry));
+  document.getElementById('cfgSaldoMinus').value = minToHHMM(Math.max(0, -carry));
+  document.querySelectorAll('.carry-label').forEach(el => { el.textContent = month ? 'Übertrag Vormonat' : 'Übertrag Jahresanfang'; });
+  document.getElementById('carryAuto').hidden = !month || state.monthCarry[month] === null;
+}
+
+// Accepts 2:50, 2.50, 250 and 112:00; returns null if invalid
+function parseCarry(str) {
+  const value = str.trim().replace(/[.,]/, ':').replace(/^(-?\d+)(\d\d)$/, '$1:$2');
+  if (!value) return 0;
+  const match = value.match(/^(-?)(\d+)(?::([0-5]\d))?$/);
+  return match ? (match[1] ? -1 : 1) * (match[2] * 60 + Number(match[3] || 0)) : null;
+}
+
+// Typing in one field replaces the whole carry-over of the month, so the other field drops to zero
+function setCarry(input, sign) {
+  const value = parseCarry(input.value);
+  if (value === null) { showToast('⚠ Bitte als hh:mm eingeben'); syncCarryFields(); return; }
+  const carry = sign > 0 ? value : -Math.abs(value);
+  const month = Math.max(0, activeMonth);
+  if (month) {
+    state.monthCarry[month] = carry;
+  } else {
+    state.saldoCarryoverPlus = Math.max(0, carry);
+    state.saldoCarryoverMinus = Math.max(0, -carry);
+  }
+  renderAll();
+}
+
+function resetCarry() {
+  state.monthCarry[activeMonth] = null;
+  renderAll();
+  saveState();
+}
+
+// =====================================================================
+// RENDERING
+// =====================================================================
+
+let activeMonth = 0;
+let projectsOpen = false; // kept across re-renders
+
+// =====================================================================
+// PHONE: the table is shown as one card per day (see the CSS)
+// =====================================================================
+
+const PHONE_QUERY = '(max-width: 700px), (max-height: 500px) and (pointer: coarse)';
+const openDays = new Set(); // "month-day" of the cards that are unfolded, kept across re-renders
+const COLUMNS = [
+  ['kw', ''], ['day', ''], ['feier', 'Feiertag'], ['start', 'Anfang'], ['lunch1', 'Pause von'], ['lunch2', 'Pause bis'], ['end', 'Ende'],
+  ['ist', 'Ist'], ['soll', 'Soll'], ['saldo', 'Saldo'], ['cumul', 'Sal. ges.'], ['sick', 'Krank'], ['vac', 'Ferien'], ['trans', 'Übertragen'], ['remark', 'Bemerkung']
+];
+
+// Names every cell after its column, so that the phone layout can arrange them
+function labelCells(tr) {
+  let col = 0;
+  Array.from(tr.cells).forEach(td => {
+    if (col >= COLUMNS.length) {
+      const i = col - COLUMNS.length; // each project has a % and an hours column
+      td.dataset.col = i % 2 ? 'ph' : 'pct';
+      td.dataset.label = state.projects[Math.floor(i / 2)]?.name || '';
+    } else if (col === 3 && td.colSpan === 4 && td.firstElementChild) {
+      td.dataset.col = 'blocks';
+      td.dataset.label = 'Blöcke';
+    } else {
+      [td.dataset.col, td.dataset.label] = COLUMNS[col];
+    }
+    col += td.colSpan;
+  });
+}
+
+// A tap on date, worked time or saldo unfolds or folds the day
+function toggleDayCard(e) {
+  const td = e.target.closest('tr.day-row > td');
+  if (!td || !['day', 'ist', 'saldo'].includes(td.dataset.col)) return;
+  const tr = td.parentElement;
+  if (tr.classList.toggle('open')) openDays.add(tr.dataset.key);
+  else openDays.delete(tr.dataset.key);
+}
+
+function renderSidebar() {
+  const saldos = calcCumulativeSaldo();
+  const sb = document.getElementById('monthsSidebar');
+  sb.innerHTML = '';
+
+  // "Jahresübersicht" tab
+  const annual = document.createElement('div');
+  annual.className = 'month-tab' + (activeMonth === -1 ? ' active' : '');
+  annual.innerHTML = '<strong>Jahres-<br>übersicht</strong>';
+  annual.onclick = () => { activeMonth = -1; renderAll(); };
+  sb.appendChild(annual);
+
+  MONTHS.forEach((name, i) => {
+    const s = saldos[i].monthSaldo;
+    const div = document.createElement('div');
+    div.className = 'month-tab' + (i === activeMonth ? ' active' : '');
+    const saldoColor = s >= 0 ? '#16a34a' : '#dc2626';
+    div.innerHTML = `<strong>${name.slice(0,3)}</strong>
+      <span class="month-saldo" style="color:${saldoColor}">${minToHHMM(s)}</span>`;
+    div.onclick = () => { activeMonth = i; renderAll(); };
+    sb.appendChild(div);
+  });
+
+  // On the phone the months form a strip; keep the chosen one in view
+  const active = sb.querySelector('.active');
+  if (active) sb.scrollLeft = active.offsetLeft - sb.offsetLeft - (sb.clientWidth - active.offsetWidth) / 2;
+}
+
+function renderContent() {
+  const content = document.getElementById('mainContent');
+  if (activeMonth === -1) {
+    renderAnnual(content);
+  } else {
+    renderMonth(content, activeMonth);
+  }
+  syncCarryFields();
+}
+
+function renderAnnual(container) {
+  const saldos = calcCumulativeSaldo();
+  const totalSaldo = saldos[11].cumulSaldo;
+
+  container.innerHTML = `
+    <div class="month-title">Jahresübersicht ${state.year}</div>
+    <div class="summary-row">
+      <div class="summary-card">
+        <div class="label">Saldo Gesamt</div>
+        <div class="value ${totalSaldo >= 0 ? 'pos' : 'neg'}">${minToHHMM(totalSaldo)}</div>
+        <div class="sub">Stand Dezember</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Übertrag</div>
+        <div class="value neutral">${minToHHMM(state.saldoCarryoverPlus - state.saldoCarryoverMinus)}</div>
+        <div class="sub">Jahresanfang</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Pensum</div>
+        <div class="value neutral">${Math.round(state.pensum*100)}%</div>
+        <div class="sub">Soll: ${dailyTargetText()} pro Tag</div>
+      </div>
+    </div>
+    <div class="annual-grid" id="annualGrid"></div>
+  `;
+
+  const grid = document.getElementById('annualGrid');
+  MONTHS.forEach((name, i) => {
+    const { totalIst, totalSoll } = calcMonthStats(i);
+    const ms = saldos[i];
+    const card = document.createElement('div');
+    card.className = 'annual-month-card';
+    card.innerHTML = `
+      <h4 style="cursor:pointer;color:var(--accent)" onclick="activeMonth=${i};renderAll()">${name}</h4>
+      <div class="row"><span>Ist:</span><span>${minToHHMM(totalIst)}</span></div>
+      <div class="row"><span>Soll:</span><span>${minToHHMM(totalSoll)}</span></div>
+      <div class="row"><span>Monatssaldo:</span>
+        <span style="color:${ms.monthSaldo>=0?'var(--green)':'var(--red)'}">${minToHHMM(ms.monthSaldo)}</span>
+      </div>
+      ${i > 0 && state.monthCarry[i] !== null ? `<div class="row"><span>Übertrag von Hand:</span><span>${minToHHMM(ms.carry)}</span></div>` : ''}
+      <div class="row"><span>Kumuliert:</span>
+        <span style="color:${ms.cumulSaldo>=0?'var(--green)':'var(--red)'}">${minToHHMM(ms.cumulSaldo)}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderMonth(container, monthIdx) {
+  const m = state.months[monthIdx];
+  const saldos = calcCumulativeSaldo();
+  const { totalIst, totalSoll } = calcMonthStats(monthIdx);
+  const monthSaldo = totalIst - totalSoll;
+  const cumulSaldo = saldos[monthIdx].cumulSaldo;
+
+  // Build project column headers HTML
+  let projHeaderCols = '';
+  state.projects.forEach((p, pi) => {
+    projHeaderCols += `<th class="proj-header" id="projHead-${pi}" title="${projTitle(p)}" style="border-bottom:3px solid ${p.color}">${projHeadHtml(p)}</th><th style="font-size:10px;color:var(--muted);border-bottom:3px solid ${p.color}">h</th>`;
+  });
+
+  const projRows = state.projects.map((p, pi) => `
+    <div class="proj-row">
+      <span class="legend-dot" style="background:${p.color};align-self:center"></span>
+      <input class="proj-input" type="text" value="${escapeHtml(p.name)}" aria-label="Projektname" onchange="updateProject(${pi},'name',this)">
+      <input class="proj-input code" type="text" value="${escapeHtml(p.code)}" placeholder="Nummer" aria-label="Projektnummer" onchange="updateProject(${pi},'code',this)">
+      <button class="btn btn-ghost" onclick="removeProject(${pi})" title="Projekt löschen">✕</button>
+    </div>`).join('');
+
+  container.innerHTML = `
+    <div class="month-title">${m.name} ${state.year}</div>
+    <div class="summary-row">
+      <div class="summary-card">
+        <div class="label">Ist</div>
+        <div class="value neutral">${minToHHMM(totalIst)}</div>
+        <div class="sub">gearbeitet</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Soll</div>
+        <div class="value neutral">${minToHHMM(totalSoll)}</div>
+        <div class="sub">Ziel ${Math.round(state.pensum*100)}%</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Monatssaldo</div>
+        <div class="value ${monthSaldo>=0?'pos':'neg'}">${minToHHMM(monthSaldo)}</div>
+        <div class="sub">diesen Monat</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Saldo Gesamt</div>
+        <div class="value ${cumulSaldo>=0?'pos':'neg'}">${minToHHMM(cumulSaldo)}</div>
+        <div class="sub">kumuliert</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Soll/Tag</div>
+        <div class="value neutral">${dailyTargetText()}</div>
+        <div class="sub">bei ${Math.round(state.pensum*100)}%</div>
+      </div>
+    </div>
+
+    ${entryFormHtml(monthIdx)}
+
+    <details class="project-bar" ${projectsOpen ? 'open' : ''} ontoggle="projectsOpen = this.open">
+      <summary>Projekte (${state.projects.length})</summary>
+      ${projRows}
+      <form class="proj-row" onsubmit="addProject(event)">
+        <input class="proj-input" name="projName" type="text" placeholder="Neues Projekt" aria-label="Neuer Projektname" required>
+        <input class="proj-input code" name="projCode" type="text" placeholder="Nummer" aria-label="Neue Projektnummer">
+        <button class="btn btn-primary" type="submit">+ Hinzufügen</button>
+      </form>
+    </details>
+
+    <details class="actions">
+      <summary>⚙ Aktionen</summary>
+      <div class="btn-strip">
+        <button class="btn btn-ghost" onclick="fillWorkdays(${monthIdx})">⏱ Standardzeiten füllen</button>
+        <button class="btn btn-ghost" onclick="clearMonth(${monthIdx})">🗑 Monat leeren</button>
+        <button class="btn btn-ghost" onclick="exportBackup()">⬇ Sicherung speichern</button>
+        <button class="btn btn-ghost" onclick="setupAutoBackup()">🔁 Automatisch sichern…</button>
+        <button class="btn btn-ghost" onclick="this.nextElementSibling.click()">⬆ Sicherung laden</button>
+        <input type="file" accept=".json,application/json" hidden onchange="importBackup(this)">
+        <button class="btn btn-ghost" style="color:var(--red);margin-left:auto" onclick="resetAll()">↺ Zurücksetzen</button>
+      </div>
+    </details>
+
+    <div class="month-table-wrap">
+      <div class="table-scroll">
+      <table class="month-table" id="monthTable-${monthIdx}">
+        <thead>
+          <tr>
+            <th style="width:30px">KW</th>
+            <th>Tag</th>
+            <th>Feiert.</th>
+            <th style="width:70px">Anfang</th>
+            <th style="width:70px">Mittag</th>
+            <th style="width:70px">Mittag</th>
+            <th style="width:70px">Ende</th>
+            <th style="width:60px">Ist</th>
+            <th style="width:60px">Soll</th>
+            <th style="width:70px">Saldo</th>
+            <th style="width:80px">Sal.ges.</th>
+            <th>Krank</th>
+            <th>Ferien</th>
+            <th>Übertragen</th>
+            <th>Bemerkung</th>
+            ${projHeaderCols}
+          </tr>
+        </thead>
+        <tbody id="tbody-${monthIdx}"></tbody>
+      </table>
+      </div>
+    </div>
+  `;
+
+  renderTableBody(monthIdx);
+  fillEntryRows();
+}
+
+function renderTableBody(monthIdx) {
+  const m = state.months[monthIdx];
+  const tbody = document.getElementById(`tbody-${monthIdx}`);
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  // Running saldo across months
+  const saldos = calcCumulativeSaldo();
+  // cumul saldo before this month
+  let cumulMins = saldos[monthIdx].carry;
+  const yearDays = state.months.flatMap(mo => mo.days);
+  const lastDayOfYear = yearDays[yearDays.length - 1];
+
+  m.days.forEach((day, di) => {
+    const dayCalc = calcDay(day);
+    const { istMins, sollMins, saldoMins } = dayCalc;
+    cumulMins += saldoMins;
+
+    insertDayRow(tbody, day, di, monthIdx, istMins, sollMins, saldoMins, cumulMins, dayCalc);
+
+    // Week total always on Friday; the year's last week may end before Friday
+    const isYearEnd = day === lastDayOfYear && day.dayOfWeek >= 1 && day.dayOfWeek < 5;
+    if (day.dayOfWeek === 5 || isYearEnd) insertWeekTotalRow(tbody, day, di);
+  });
+
+  // Month total row
+  const { totalIst, totalSoll } = calcMonthStats(monthIdx);
+  const totalSaldo = totalIst - totalSoll;
+  const tr = document.createElement('tr');
+  tr.className = 'month-total-row';
+  const nProj = state.projects.length;
+  tr.innerHTML = `
+    <td colspan="2"><strong>Monatsgesamt</strong></td>
+    <td></td>
+    <td></td><td></td><td></td><td></td>
+    <td class="ist-col"><strong>${minToHHMM(totalIst)}</strong></td>
+    <td class="ist-col"><strong>${minToHHMM(totalSoll)}</strong></td>
+    <td class="saldo-cell ${totalSaldo>=0?'pos':'neg'}"><strong>${minToHHMM(totalSaldo)}</strong></td>
+    <td class="saldo-cell ${saldos[monthIdx].cumulSaldo>=0?'pos':'neg'}"><strong>${minToHHMM(saldos[monthIdx].cumulSaldo)}</strong></td>
+    <td colspan="${4 + nProj * 2}"></td>
+  `;
+  tbody.appendChild(tr);
+
+  Array.from(tbody.rows).forEach(labelCells);
+  tbody.onclick = toggleDayCard;
+}
+
+function insertDayRow(tbody, day, di, monthIdx, istMins, sollMins, saldoMins, cumulMins, dayCalc) {
+  const tr = document.createElement('tr');
+  const wd = day.dayOfWeek;
+  tr.classList.add('day-row');
+  tr.dataset.key = `${monthIdx}-${di}`;
+  if (openDays.has(tr.dataset.key)) tr.classList.add('open');
+  if (day.isWeekend) tr.classList.add('weekend');
+  if (day.isHoliday || day.isFeiertag) tr.classList.add('holiday');
+  if (day.isSick) tr.classList.add('sick');
+  if (day.isTransferred && !day.isWeekend) tr.classList.add('transferred');
+
+  const dayNum = day.date.getDate();
+  const isEditable = !day.isWeekend;
+
+  const hideSaldo = day.isWeekend || (day.isHoliday && !day.isFeiertag && istMins === 0);
+
+  const saldoHtml = hideSaldo
+    ? ''
+    : `<span class="saldo-cell ${saldoMins>=0?'pos':'neg'}">${minToHHMM(saldoMins)}</span>`;
+
+  const cumulHtml = hideSaldo
+    ? ''
+    : `<span class="saldo-cell ${cumulMins>=0?'pos':'neg'}">${minToHHMM(cumulMins)}</span>`;
+
+  // --- AZG block check (5h rule per block) ---
+  let azgWarnEndAM = '', azgSuggestEndAM = '';
+  if (day.startAM && day.endAM) {
+    const over = hhmmToMin(day.endAM) - hhmmToMin(day.startAM) - state.pauseAfterH * 60;
+    if (over > 0) {
+      azgWarnEndAM = 'azg-warn';
+      azgSuggestEndAM = minToHHMM(hhmmToMin(day.startAM) + state.pauseAfterH * 60);
+    }
+  }
+  let azgWarnEndPM = '', azgSuggestEndPM = '';
+  if (day.startPM && day.endPM) {
+    const over = hhmmToMin(day.endPM) - hhmmToMin(day.startPM) - state.pauseAfterH * 60;
+    if (over > 0) {
+      azgWarnEndPM = 'azg-warn';
+      azgSuggestEndPM = minToHHMM(hhmmToMin(day.startPM) + state.pauseAfterH * 60);
+    }
+  }
+
+  // --- Pause check (min 30 min between AM end and PM start) ---
+  let pauseWarnHtml = '';
+  if (day.endAM && day.startPM && !day.isWeekend) {
+    const pauseMins = hhmmToMin(day.startPM) - hhmmToMin(day.endAM);
+    const minPause = state.pauseDurMin;
+    if (pauseMins < minPause) {
+      const missing = minPause - pauseMins;
+      const suggestedStart = minToHHMM(hhmmToMin(day.endAM) + minPause);
+      pauseWarnHtml = `<span class="pause-warn" title="Mindestpause ${minPause} Min. nicht erreicht">⚠ Pause zu kurz: −${missing} Min. → frühestens <span style="cursor:pointer;text-decoration:underline" onmousedown="event.preventDefault()" onclick="applyAzgSuggest(${monthIdx},${di},'startPM','${suggestedStart}')">${suggestedStart}</span></span>`;
+    }
+  }
+
+  // More than two blocks do not fit the four columns, so they are listed and edited in the entry form
+  const blockFields = day.blocks.length ? `
+    <td colspan="4">
+      <span class="block-list">${day.blocks.map(b => `${b.from}–${b.to}`).join(' · ')}</span>
+      <button class="btn btn-ghost block-edit" onclick="editDay(${monthIdx},${di})">✎ ändern</button>
+      ${blockWarnings(day.blocks).map(w => `<span class="pause-warn" style="display:block">⚠ ${w}</span>`).join('')}
+    </td>` : '';
+
+  const timeFields = blockFields ? blockFields : isEditable ? `
+    <td><input inputmode="decimal" class="time-input" type="text" placeholder="07:00" value="${day.startAM}" data-m="${monthIdx}" data-d="${di}" data-f="startAM" onblur="formatTimeInput(this, event)" onkeydown="timeKeydown(event,this)"></td>
+    <td><div><input inputmode="decimal" class="time-input ${azgWarnEndAM}" type="text" placeholder="12:00" value="${day.endAM}" data-m="${monthIdx}" data-d="${di}" data-f="endAM" onblur="formatTimeInput(this, event)" onkeydown="timeKeydown(event,this)">${azgSuggestEndAM ? `<span class="azg-hint" onmousedown="event.preventDefault()" onclick="applyAzgSuggest(${monthIdx},${di},'endAM','${azgSuggestEndAM}')">⚠ max → ${azgSuggestEndAM}</span>` : ''}</div></td>
+    <td><div><input inputmode="decimal" class="time-input" type="text" placeholder="12:30" value="${day.startPM}" data-m="${monthIdx}" data-d="${di}" data-f="startPM" onblur="formatTimeInput(this, event)" onkeydown="timeKeydown(event,this)">${pauseWarnHtml}</div></td>
+    <td><div><input inputmode="decimal" class="time-input ${azgWarnEndPM}" type="text" placeholder="15:42" value="${day.endPM}" data-m="${monthIdx}" data-d="${di}" data-f="endPM" onblur="formatTimeInput(this, event)" onkeydown="timeKeydown(event,this)">${azgWarnEndPM ? `<span class="azg-hint" onmousedown="event.preventDefault()" onclick="applyAzgSuggest(${monthIdx},${di},'endPM','${azgSuggestEndPM}')">⚠ max → ${azgSuggestEndPM}</span>` : ''}</div></td>
+  ` : `<td></td><td></td><td></td><td></td>`;
+
+  const istDisplay = istMins > 0 ? minToHHMM(istMins) : (day.isWeekend ? '' : '00:00');
+  const isOff = day.isHoliday || day.isFeiertag;
+  // The target is fixed and only shown
+  const sollDisplay = !isEditable ? '' : isOff ? '00:00' : `<span style="color:var(--muted)">${minToHHMM(sollMins)}</span>`;
+
+  // Project % inputs
+  let projCols = '';
+  state.projects.forEach((p, pi) => {
+    const pct = day.projPct[pi] || 0;
+    const pctH = pct > 0 ? minToHHMM(Math.round(istMins * pct / 100)) : '';
+    if (isEditable && !day.isWeekend) {
+      projCols += `
+        <td><input class="proj-pct" type="number" min="0" max="100" step="5" value="${pct||''}" placeholder="%" style="border-left:3px solid ${p.color}" data-m="${monthIdx}" data-d="${di}" data-p="${pi}" onchange="updateProj(this)"></td>
+        <td><span class="proj-h" style="color:${p.color}" id="ph-${monthIdx}-${di}-${pi}">${pctH}</span></td>
+      `;
+    } else {
+      projCols += `<td></td><td></td>`;
+    }
+  });
+
+  const feiertagCheck = isEditable ? `
+    <input type="checkbox" class="feiertag-check" ${day.isFeiertag?'checked':''}
+      data-m="${monthIdx}" data-d="${di}" onchange="toggleFeiertag(this)" title="Bezahlter Feiertag">
+  ` : '';
+
+  const feiertagIcon = day.isHoliday ? '🎉' : feiertagCheck;
+
+  tr.innerHTML = `
+    <td><span class="kw-badge">${day.kw}</span></td>
+    <td class="day-col">${WEEKDAYS_SHORT[wd]} <span class="day-num">${dayNum}.</span></td>
+    <td style="text-align:center">${feiertagIcon}</td>
+    ${timeFields}
+    <td class="ist-col">${istDisplay}</td>
+    <td class="ist-col">${sollDisplay}</td>
+    <td>${saldoHtml}</td>
+    <td>${cumulHtml}</td>
+    <td style="text-align:center">
+      ${isEditable ? `<input type="checkbox" class="feiertag-check" ${day.isSick?'checked':''} data-m="${monthIdx}" data-d="${di}" onchange="toggleSick(this)">` : ''}
+    </td>
+    <td style="text-align:center">
+      ${isEditable ? `<input type="checkbox" class="feiertag-check" ${day.isVacation?'checked':''} data-m="${monthIdx}" data-d="${di}" onchange="toggleVacation(this)">` : ''}
+    </td>
+    <td style="text-align:center">
+      ${isEditable ? `<input type="checkbox" class="transfer-check" ${day.isTransferred?'checked':''} data-m="${monthIdx}" data-d="${di}" onchange="toggleTransferred(this)" title="Manuell übertragen">` : ''}
+    </td>
+    <td>
+      ${isEditable ? `<input class="remark-input" type="text" value="${escapeHtml(day.remark||'')}" placeholder="Notiz…" data-m="${monthIdx}" data-d="${di}" onchange="updateRemark(this)">` : ''}
+    </td>
+    ${projCols}
+  `;
+  updatePctWarning(tr, day);
+  tbody.appendChild(tr);
+}
+
+// Marks the day's percentages when together they exceed 100
+function updatePctWarning(tr, day) {
+  // Rounded so that e.g. 33.3 + 33.3 + 33.4 does not count as over 100
+  const total = Math.round(state.projects.reduce((sum, p, pi) => sum + (day.projPct[pi] || 0), 0) * 100) / 100;
+  const over = total > 100;
+  const filled = [];
+  tr.querySelector('.pct-warn')?.remove();
+  tr.querySelectorAll('.proj-pct').forEach(input => {
+    input.classList.toggle('over', over && input.value !== '');
+    if (input.value !== '') filled.push(input);
+  });
+  if (over) filled.pop()?.insertAdjacentHTML('afterend', `<span class="pct-warn">⚠ Total ${total}% (max. 100%)</span>`);
+}
+
+// Monday up to the given day, including days that fall in the previous month
+function weekDaysUpTo(day) {
+  const yearDays = state.months.flatMap(m => m.days);
+  const i = yearDays.indexOf(day);
+  return yearDays.slice(Math.max(0, i - (day.dayOfWeek - 1)), i + 1);
+}
+
+// Sums the rounded daily values, so the total matches the hours shown per day
+function weekProjText(week, pi) {
+  const mins = week.reduce((sum, d) => sum + Math.round(calcDay(d).istMins * (d.projPct[pi] || 0) / 100), 0);
+  return mins > 0 ? minToHHMM(mins) : '';
+}
+
+function insertWeekTotalRow(tbody, day, di) {
+  const week = weekDaysUpTo(day);
+  const calcs = week.map(calcDay);
+  const weekIst = calcs.reduce((sum, r) => sum + r.istMins, 0);
+  const weekSoll = calcs.reduce((sum, r) => sum + r.sollMins, 0);
+  const weekSaldo = weekIst - weekSoll;
+  const tr = document.createElement('tr');
+  tr.className = 'week-total';
+  tr.dataset.d = di;
+  const projCols = state.projects.map((p, pi) =>
+    `<td></td><td><span class="proj-h" style="color:${p.color};font-weight:700" data-proj="${pi}">${weekProjText(week, pi)}</span></td>`
+  ).join('');
+  tr.innerHTML = `
+    <td><span class="kw-badge" style="background:#c7d2fe;color:#3730a3;white-space:nowrap">KW ${day.kw}</span></td>
+    <td style="font-size:12px;white-space:nowrap">Total Woche</td>
+    <td></td>
+    <td></td><td></td><td></td><td></td>
+    <td class="ist-col">${minToHHMM(weekIst)}</td>
+    <td class="ist-col" style="color:var(--muted)">${minToHHMM(weekSoll)}</td>
+    <td class="saldo-cell ${weekSaldo>=0?'pos':'neg'}">${minToHHMM(weekSaldo)}</td>
+    <td></td>
+    <td colspan="4"></td>
+    ${projCols}
+  `;
+  tbody.appendChild(tr);
+}
+
+// =====================================================================
+// EVENT HANDLERS
+// =====================================================================
+
+function parseTimeStr(str) {
+  if (!str) return '';
+  // Accept HHmm (4 digits), H:MM, HH:MM, HH.MM, HH,MM (phone keypads)
+  str = str.trim().replace(/[.,]/, ':');
+  if (/^\d{3,4}$/.test(str)) {
+    // e.g. 730 -> 07:30, 1612 -> 16:12
+    if (str.length === 3) str = '0' + str;
+    str = str.slice(0,2) + ':' + str.slice(2);
+  }
+  if (/^\d{1,2}:\d{2}$/.test(str)) {
+    const parts = str.split(':');
+    const h = parseInt(parts[0]);
+    const m = parseInt(parts[1]);
+    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+      return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+    }
+  }
+  return null; // invalid
+}
+
+// The lunch end moves by as much as the lunch start; it is never filled in or lengthened
+function moveLunchStart(day, value) {
+  if (value && day.endAM && day.startPM) {
+    day.startPM = minToHHMM(hhmmToMin(day.startPM) + hhmmToMin(value) - hhmmToMin(day.endAM));
+  }
+  day.endAM = value;
+}
+
+function applyAzgSuggest(mi, di, field, suggestedTime) {
+  // Commit a field that is still being edited before changing the day
+  if (document.activeElement.classList.contains('time-input')) document.activeElement.blur();
+  const day = state.months[mi].days[di];
+  if (field === 'endAM') moveLunchStart(day, suggestedTime);
+  else {
+    // Minutes added to the lunch break are appended to the end of the day
+    if (field === 'startPM' && day.endPM) {
+      const added = hhmmToMin(suggestedTime) - hhmmToMin(day.startPM);
+      if (added > 0) day.endPM = minToHHMM(hhmmToMin(day.endPM) + added);
+    }
+    day[field] = suggestedTime;
+  }
+  renderContent();
+  saveState();
+}
+
+function timeKeydown(e, input) {
+  if (e.key !== 'Enter' && e.key !== 'Tab') return;
+  e.preventDefault();
+  // Saving re-renders the table, so remember the target by position and look it up afterwards
+  const inputs = () => Array.from(document.querySelectorAll('.time-input'));
+  const next = inputs().indexOf(input) + (e.shiftKey ? -1 : 1);
+  input.blur(); // runs the field's own onblur formatter
+  const target = inputs()[next];
+  if (target) { target.focus(); target.select(); }
+}
+
+// Re-rendering replaces the field that was just tapped, so its successor gets the focus
+function focusTimeField(data) {
+  if (!data) return;
+  // Delayed, because the browser drops a focus() made while the old field is still losing it
+  setTimeout(() => {
+    const field = document.querySelector(`.time-input[data-m="${data.m}"][data-d="${data.d}"][data-f="${data.f}"]`);
+    field?.focus();
+    field?.select();
+  });
+}
+
+function formatTimeInput(input, event) {
+  const tapped = event?.relatedTarget?.matches('.time-input') ? { ...event.relatedTarget.dataset } : null;
+  const val = parseTimeStr(input.value);
+  if (val !== null) {
+    input.value = val;
+    input.classList.remove('invalid');
+    const mi = parseInt(input.dataset.m);
+    const di = parseInt(input.dataset.d);
+    const day = state.months[mi].days[di];
+    // Re-rendering on an untouched field would swallow the click that caused the blur
+    if (val === day[input.dataset.f]) return;
+    const movedLunch = input.dataset.f === 'endAM';
+    if (movedLunch) moveLunchStart(day, val);
+    else day[input.dataset.f] = val;
+    renderContent();
+    focusTimeField(tapped);
+    if (movedLunch) saveState();
+  } else if (input.value === '') {
+    const mi = parseInt(input.dataset.m);
+    const di = parseInt(input.dataset.d);
+    const day = state.months[mi].days[di];
+    if (!day[input.dataset.f]) return;
+    day[input.dataset.f] = '';
+    renderContent();
+    focusTimeField(tapped);
+  }
+}
+
+
+function updateTime(input) {
+  const mi = parseInt(input.dataset.m);
+  const di = parseInt(input.dataset.d);
+  const field = input.dataset.f;
+  state.months[mi].days[di][field] = input.value;
+  renderContent();
+}
+
+function toggleFeiertag(input) {
+  const mi = parseInt(input.dataset.m);
+  const di = parseInt(input.dataset.d);
+  state.months[mi].days[di].isFeiertag = input.checked;
+  if (input.checked) {
+    state.months[mi].days[di].blocks = [];
+    state.months[mi].days[di].startAM = '';
+    state.months[mi].days[di].endAM = '';
+    state.months[mi].days[di].startPM = '';
+    state.months[mi].days[di].endPM = '';
+  }
+  renderContent();
+}
+
+function toggleSick(input) {
+  const mi = parseInt(input.dataset.m);
+  const di = parseInt(input.dataset.d);
+  state.months[mi].days[di].isSick = input.checked;
+  if (input.checked) {
+    state.months[mi].days[di].blocks = [];
+    state.months[mi].days[di].startAM = '';
+    state.months[mi].days[di].endAM = '';
+    state.months[mi].days[di].startPM = '';
+    state.months[mi].days[di].endPM = '';
+    state.months[mi].days[di].isVacation = false;
+  }
+  renderContent();
+}
+
+function toggleVacation(input) {
+  const mi = parseInt(input.dataset.m);
+  const di = parseInt(input.dataset.d);
+  state.months[mi].days[di].isVacation = input.checked;
+  if (input.checked) {
+    state.months[mi].days[di].blocks = [];
+    state.months[mi].days[di].startAM = '';
+    state.months[mi].days[di].endAM = '';
+    state.months[mi].days[di].startPM = '';
+    state.months[mi].days[di].endPM = '';
+    state.months[mi].days[di].isSick = false;
+  }
+  renderContent();
+}
+
+function toggleTransferred(input) {
+  state.months[parseInt(input.dataset.m)].days[parseInt(input.dataset.d)].isTransferred = input.checked;
+  input.closest('tr').classList.toggle('transferred', input.checked);
+}
+
+function updateRemark(input) {
+  const mi = parseInt(input.dataset.m);
+  const di = parseInt(input.dataset.d);
+  state.months[mi].days[di].remark = input.value;
+}
+
+function updateProj(input) {
+  const mi = parseInt(input.dataset.m);
+  const di = parseInt(input.dataset.d);
+  const pi = parseInt(input.dataset.p);
+  const val = parseFloat(input.value) || 0;
+  state.months[mi].days[di].projPct[pi] = val;
+  // Update hours display
+  const day = state.months[mi].days[di];
+  const { istMins } = calcDay(day);
+  const h = val > 0 ? minToHHMM(Math.round(istMins * val / 100)) : '';
+  const el = document.getElementById(`ph-${mi}-${di}-${pi}`);
+  if (el) el.textContent = h;
+  updatePctWarning(input.closest('tr'), day);
+  // Update the week totals in place so that focus stays in the table
+  document.querySelectorAll('tr.week-total').forEach(tr => {
+    const week = weekDaysUpTo(state.months[mi].days[tr.dataset.d]);
+    tr.querySelector(`[data-proj="${pi}"]`).textContent = weekProjText(week, pi);
+  });
+}
+
+// =====================================================================
+// ENTRY FORM: date plus any number of work blocks
+// =====================================================================
+
+let entryOpen = true; // kept across re-renders, like the date
+let entryDate = '';
+
+const pad2 = n => String(n).padStart(2, '0');
+const isoDate = (monthIdx, dayIdx) => `${state.year}-${pad2(monthIdx + 1)}-${pad2(dayIdx + 1)}`;
+
+// Today if it lies in the shown month (weekends fall back to Friday), else the 1st
+function defaultEntryDate(monthIdx) {
+  const today = new Date();
+  if (today.getFullYear() !== state.year || today.getMonth() !== monthIdx) return isoDate(monthIdx, 0);
+  let day = today.getDate();
+  while (day > 1 && [0, 6].includes(new Date(state.year, monthIdx, day).getDay())) day--;
+  return isoDate(monthIdx, day - 1);
+}
+
+function entryTarget() {
+  const [year, month, date] = entryDate.split('-').map(Number);
+  if (!year) return { error: 'Bitte ein Datum wählen' };
+  if (year !== state.year) return { error: `Bitte zuerst oben das Jahr auf ${year} umstellen` };
+  const day = state.months[month - 1].days[date - 1];
+  if (day.isWeekend) return { error: 'Am Wochenende können keine Zeiten erfasst werden' };
+  return { monthIdx: month - 1, day };
+}
+
+// The blocks a day currently holds, from either storage form
+function dayBlocks(day) {
+  if (day.blocks.length) return day.blocks;
+  const pairs = day.endAM || day.startPM
+    ? [[day.startAM, day.endAM], [day.startPM, day.endPM]]
+    : [[day.startAM, day.endPM]];
+  return pairs.filter(([from, to]) => from || to).map(([from, to]) => ({ from, to }));
+}
+
+// Up to two blocks go into the four table columns, more are kept as a list
+function setDayBlocks(day, blocks) {
+  day.blocks = blocks.length > 2 ? blocks : [];
+  const [first, second] = blocks.length > 2 ? [] : blocks;
+  day.startAM = first ? first.from : '';
+  day.endAM = second ? first.to : '';
+  day.startPM = second ? second.from : '';
+  day.endPM = second ? second.to : first ? first.to : '';
+}
+
+function blockWarnings(blocks) {
+  const spans = blocks.map(b => [hhmmToMin(b.from), hhmmToMin(b.to)]);
+  const limit = state.pauseAfterH * 60;
+  const worked = spans.reduce((sum, [from, to]) => sum + to - from, 0);
+  const hasBreak = spans.some(([from], i) => i > 0 && from - spans[i - 1][1] >= state.pauseDurMin);
+  const warnings = [];
+  if (blocks.length === 1) {
+    if (worked > limit) warnings.push(`${state.pauseDurMin} Min. Pause werden automatisch abgezogen`);
+    return warnings;
+  }
+  if (spans.some(([from, to]) => to - from > limit)) warnings.push(`Block länger als ${state.pauseAfterH} Stunden`);
+  if (worked > limit && !hasBreak) warnings.push(`Keine Pause von mindestens ${state.pauseDurMin} Min.`);
+  return warnings;
+}
+
+// Accepts 645, 6:45, 06.45, 12 and "12 Uhr"
+function parseEntryTime(str) {
+  const value = str.trim().replace(/\s*uhr$/i, '');
+  return parseTimeStr(/^\d{1,2}$/.test(value) ? `${value}:00` : value);
+}
+
+function readEntryBlocks() {
+  const blocks = [];
+  for (const row of document.querySelectorAll('.entry-row')) {
+    const [fromInput, toInput] = row.querySelectorAll('input');
+    if (!fromInput.value.trim() && !toInput.value.trim()) continue;
+    const from = parseEntryTime(fromInput.value);
+    const to = parseEntryTime(toInput.value);
+    if (!from || !to) return { error: 'Bitte bei jedem Block gültige Zeiten für Von und Bis eintragen' };
+    if (to <= from) return { error: `Block ${from}–${to}: Bis muss nach Von liegen` };
+    blocks.push({ from, to });
+  }
+  blocks.sort((a, b) => a.from.localeCompare(b.from));
+  const merged = [];
+  for (const block of blocks) {
+    const last = merged[merged.length - 1];
+    if (last && block.from < last.to) return { error: 'Die Blöcke überschneiden sich' };
+    if (last && block.from === last.to) last.to = block.to;
+    else merged.push(block);
+  }
+  return { blocks: merged };
+}
+
+function entryFormHtml(monthIdx) {
+  // On first opening the form starts with today, afterwards it follows the shown month
+  if (!entryDate) entryDate = defaultEntryDate(new Date().getMonth());
+  else if (!entryDate.startsWith(isoDate(monthIdx, 0).slice(0, 8))) entryDate = defaultEntryDate(monthIdx);
+  // Changes stay inside the form, so the auto-save does not report unsaved input as saved
+  return `
+    <details class="project-bar" ${entryOpen ? 'open' : ''} ontoggle="entryOpen = this.open">
+      <summary>Zeit erfassen</summary>
+      <form class="entry-form" onsubmit="saveEntry(event)" onchange="event.stopPropagation()" oninput="updateEntryPreview()" novalidate>
+        <label class="proj-row entry-label">Datum
+          <input class="proj-input code" type="date" name="date" value="${entryDate}" onchange="selectEntryDate(this.value)">
+        </label>
+        <div class="entry-blocks"></div>
+        <div class="proj-row">
+          <button class="btn btn-ghost" type="button" onclick="addEntryRow()">+ Unterbruch (weiterer Block)</button>
+          <button class="btn btn-primary" type="submit">Speichern</button>
+        </div>
+        <div class="entry-info"></div>
+      </form>
+    </details>`;
+}
+
+function addEntryRow(block = {}) {
+  document.querySelector('.entry-blocks').insertAdjacentHTML('beforeend', `
+    <div class="proj-row entry-row">
+      <input inputmode="decimal" class="proj-input entry-time" type="text" value="${block.from || ''}" placeholder="Von" aria-label="Von">
+      <span>–</span>
+      <input inputmode="decimal" class="proj-input entry-time" type="text" value="${block.to || ''}" placeholder="Bis" aria-label="Bis">
+      <button class="btn btn-ghost" type="button" title="Block entfernen" onclick="this.parentElement.remove(); updateEntryPreview()">✕</button>
+    </div>`);
+}
+
+// Shows what the selected day already holds
+function fillEntryRows() {
+  const box = document.querySelector('.entry-blocks');
+  if (!box) return;
+  const { day } = entryTarget();
+  const blocks = day ? dayBlocks(day) : [];
+  box.innerHTML = '';
+  for (let i = 0; i < Math.max(2, blocks.length); i++) addEntryRow(blocks[i]);
+  updateEntryPreview();
+}
+
+function selectEntryDate(value) {
+  entryDate = value;
+  fillEntryRows();
+}
+
+function updateEntryPreview() {
+  const info = document.querySelector('.entry-info');
+  const { error: dateError } = entryTarget();
+  const { blocks, error } = readEntryBlocks();
+  info.classList.toggle('warn', !!(dateError || error));
+  if (dateError || error) { info.textContent = dateError || error; return; }
+  if (!blocks.length) { info.textContent = ''; return; }
+  const draft = {};
+  setDayBlocks(draft, blocks);
+  info.textContent = [`Ist: ${minToHHMM(workOf(draft).istMins)}`, ...blockWarnings(blocks).map(w => `⚠ ${w}`)].join(' · ');
+}
+
+function saveEntry(e) {
+  e.preventDefault();
+  const target = entryTarget();
+  const { blocks, error } = readEntryBlocks();
+  if (target.error || error) { updateEntryPreview(); return; }
+  const { day, monthIdx } = target;
+  if (!blocks.length) {
+    if (!dayBlocks(day).length) { showToast('Bitte mindestens einen Block eintragen'); return; }
+    if (!confirm('Die Zeiten dieses Tages löschen?')) return;
+  } else if (day.isSick || day.isVacation) {
+    if (!confirm('Der Tag ist als Krank oder Ferien markiert. Markierung entfernen?')) return;
+    day.isSick = day.isVacation = false;
+  }
+  setDayBlocks(day, blocks);
+  activeMonth = monthIdx;
+  renderAll();
+  saveState();
+}
+
+// Opens a day from the table in the entry form
+function editDay(monthIdx, dayIdx) {
+  entryDate = isoDate(monthIdx, dayIdx);
+  entryOpen = true;
+  renderContent();
+  document.querySelector('.entry-form').scrollIntoView({ block: 'center' });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function projTitle(p) {
+  return escapeHtml(p.code ? `${p.name} (${p.code})` : p.name);
+}
+
+function projHeadHtml(p) {
+  return `<span style="color:${p.color}">${escapeHtml(p.name.split(' ')[0])}</span><br><span style="font-weight:400;color:var(--muted)">${escapeHtml(p.code)}</span>`;
+}
+
+function addProject(e) {
+  e.preventDefault();
+  const name = e.target.elements.projName.value.trim();
+  if (!name) return;
+  state.projects.push({ name, code: e.target.elements.projCode.value.trim(), color: nextProjectColor(state.projects) });
+  state.months.forEach(m => m.days.forEach(d => { d.projPct[state.projects.length - 1] = 0; }));
+  renderContent();
+  saveState();
+}
+
+function updateProject(pi, field, input) {
+  const value = input.value.trim();
+  const p = state.projects[pi];
+  if (field === 'name' && !value) { input.value = p.name; return; }
+  p[field] = value;
+  // Only the header is updated so that focus stays in the editor
+  const th = document.getElementById(`projHead-${pi}`);
+  th.title = p.code ? `${p.name} (${p.code})` : p.name;
+  th.innerHTML = projHeadHtml(p);
+}
+
+function removeProject(pi) {
+  if (!confirm(`Projekt "${state.projects[pi].name}" löschen? Die erfassten Prozentwerte gehen verloren.`)) return;
+  state.projects.splice(pi, 1);
+  state.months.forEach(m => m.days.forEach(d => d.projPct.splice(pi, 1)));
+  renderContent();
+  saveState();
+}
+
+// Work blocks from 07:00 that add up to exactly the target of the day
+function standardBlocks(target) {
+  if (!target) return [];
+  const start = 7 * 60;
+  const morning = Math.min(5, state.pauseAfterH) * 60;
+  const lunchEnd = start + morning + state.pauseDurMin;
+  const spans = target > morning
+    ? [[start, start + morning], [lunchEnd, lunchEnd + target - morning]]
+    : [[start, start + target]];
+  return spans.map(([from, to]) => ({ from: minToHHMM(from), to: minToHHMM(to) }));
+}
+
+function fillWorkdays(monthIdx) {
+  const m = state.months[monthIdx];
+  m.days.forEach(d => {
+    if (!d.isWeekend && !d.isHoliday && !d.isFeiertag && !d.isSick && !d.isVacation) {
+      setDayBlocks(d, standardBlocks(getDayTargetMins(d)));
+    }
+  });
+  renderContent();
+  saveState();
+}
+
+function clearMonth(monthIdx) {
+  if (!confirm('Alle Zeiten dieses Monats löschen?')) return;
+  const m = state.months[monthIdx];
+  m.days.forEach(d => {
+    if (!d.isWeekend) {
+      d.startAM = ''; d.endAM = ''; d.startPM = ''; d.endPM = '';
+      d.blocks = [];
+      d.isSick = false; d.isVacation = false; d.isFeiertag = false;
+      d.isTransferred = false;
+      d.remark = '';
+      d.projPct = state.projects.map(() => 0);
+    }
+  });
+  renderContent();
+  saveState();
+}
+
+function recalcAll() {
+  const pensumInput = document.getElementById('cfgPensum');
+  const pct = parseInt(pensumInput.value, 10);
+  if (pct > 0 && pct <= 100) state.pensum = pct / 100;
+  else pensumInput.value = Math.round(state.pensum * 100); // empty or out of range: keep the old value
+  state.pauseAfterH = parseFloat(document.getElementById('cfgPauseAfter').value);
+  state.pauseDurMin = parseFloat(document.getElementById('cfgPauseDur').value);
+  document.getElementById('pensumLabel').textContent = Math.round(state.pensum * 100) + '%';
+  renderAll();
+}
+
+// Called when the year changes
+function rebuildApp() {
+  const input = document.getElementById('cfgYear');
+  const year = parseInt(input.value, 10);
+  // state still holds the year being left, so save it before switching
+  if (!(year >= 2020 && year <= 2030) || !saveState()) {
+    input.value = state.year;
+    return;
+  }
+  if (localStorage.getItem(yearKey(year)) === null) {
+    startNewYear(year);
+  } else if (!loadYear(year)) {
+    input.value = state.year;
+    showToast(`⚠ Daten für ${year} sind beschädigt`);
+    return;
+  }
+  saveState();
+  renderAll();
+}
+
+// Settings and projects are taken over; times and carry-over start empty
+function startNewYear(year) {
+  document.getElementById('cfgYear').value = year;
+  state.saldoCarryoverPlus = 0;
+  state.saldoCarryoverMinus = 0;
+  state.monthCarry = Array(12).fill(null);
+  state.projects = state.projects.map(p => ({ ...p }));
+  state.months = [];
+  initState();
+}
+
+function renderAll() {
+  renderSidebar();
+  renderContent();
+}
+
+// =====================================================================
+// SAVE / LOAD
+// =====================================================================
+
+// One entry per year, so that switching years never overwrites another one
+const LEGACY_KEY = 'stundenblatt_v1';
+const LAST_YEAR_KEY = 'stundenblatt_v1_lastYear';
+const yearKey = year => `stundenblatt_v1_${year}`;
+
+function saveState() {
+  const data = {
+    year: state.year,
+    pensum: state.pensum,
+    pauseAfterH: state.pauseAfterH,
+    fiveHourRule: true,
+    pauseDurMin: state.pauseDurMin,
+    saldoCarryoverPlus: state.saldoCarryoverPlus,
+    saldoCarryoverMinus: state.saldoCarryoverMinus,
+    monthCarry: state.monthCarry,
+    projects: state.projects,
+    months: state.months.map(m => ({
+      ...m,
+      days: m.days.map(d => ({
+        dateStr: d.dateStr,
+        isHoliday: d.isHoliday,
+        isFeiertag: d.isFeiertag,
+        isSick: d.isSick,
+        isVacation: d.isVacation,
+        isTransferred: d.isTransferred,
+        startAM: d.startAM,
+        endAM: d.endAM,
+        startPM: d.startPM,
+        endPM: d.endPM,
+        blocks: d.blocks,
+        remark: d.remark,
+        projPct: d.projPct,
+      }))
+    }))
+  };
+  try {
+    localStorage.setItem(yearKey(state.year), JSON.stringify(data));
+    localStorage.setItem(LAST_YEAR_KEY, state.year);
+    showToast('💾 Gespeichert');
+    scheduleAutoBackup();
+    return true;
+  } catch(e) {
+    showToast('⚠ Speichern fehlgeschlagen');
+    return false;
+  }
+}
+
+// Moves data saved before years were separated; the old entry stays untouched
+function migrateStorage() {
+  const raw = localStorage.getItem(LEGACY_KEY);
+  if (!raw || localStorage.getItem(LAST_YEAR_KEY)) return;
+  const year = JSON.parse(raw).year || 2026;
+  localStorage.setItem(yearKey(year), raw);
+  localStorage.setItem(LAST_YEAR_KEY, year);
+}
+
+function loadYear(year) {
+  try {
+    const raw = localStorage.getItem(yearKey(year));
+    if (!raw) return false;
+    applyData(JSON.parse(raw), year);
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+// Values are coerced to their types because they may come from an imported file
+function applyData(data, year) {
+  if (!Array.isArray(data.months) || data.months.length !== 12) throw new Error('invalid data');
+  const num = (v, fallback) => Number.isFinite(v) ? v : fallback;
+  const time = v => parseTimeStr(String(v || '')) || '';
+
+  // Restore config
+  let pauseAfterH = num(data.pauseAfterH, 5);
+  // Data saved before the 5h rule still holds the old default of 5.5
+  if (!data.fiveHourRule && pauseAfterH === 5.5) pauseAfterH = 5;
+  // Projects saved without a color (or with an unexpected value) get one now
+  state.projects = [];
+  (data.projects || []).forEach(p => {
+    const stored = String(p.color || '');
+    const valid = (PROJ_COLORS.includes(stored) || /^hsl\(\d{1,3}, 75%, 68%\)$/.test(stored))
+      && !state.projects.some(other => other.color === stored);
+    state.projects.push({ name: String(p.name || ''), code: String(p.code || ''), color: valid ? stored : nextProjectColor(state.projects) });
+  });
+
+  document.getElementById('cfgYear').value = year;
+  document.getElementById('cfgPensum').value = Math.round(num(data.pensum, 1) * 100);
+  document.getElementById('cfgPauseAfter').value = pauseAfterH;
+  document.getElementById('cfgPauseDur').value = num(data.pauseDurMin, 30);
+  state.saldoCarryoverPlus = num(data.saldoCarryoverPlus, 0);
+  state.saldoCarryoverMinus = num(data.saldoCarryoverMinus, 0);
+  state.monthCarry = Array.from({ length: 12 }, (_, i) => i > 0 ? num(data.monthCarry?.[i], null) : null);
+
+  // Rebuild calendar structure
+  state.months = [];
+  initState();
+
+  // Restore day data
+  data.months.forEach((sm, mi) => {
+    sm.days.forEach((sd, di) => {
+      const d = state.months[mi].days[di];
+      if (!d) return;
+      d.isFeiertag = !!sd.isFeiertag;
+      d.isSick = !!sd.isSick;
+      d.isVacation = !!sd.isVacation;
+      d.isTransferred = !!sd.isTransferred;
+      d.startAM = time(sd.startAM);
+      d.endAM = time(sd.endAM);
+      d.startPM = time(sd.startPM);
+      d.endPM = time(sd.endPM);
+      d.blocks = (Array.isArray(sd.blocks) ? sd.blocks : [])
+        .map(b => ({ from: time(b.from), to: time(b.to) }))
+        .filter(b => b.from && b.to);
+      d.remark = String(sd.remark || '');
+      d.projPct = state.projects.map((p, pi) => Number(sd.projPct?.[pi]) || 0);
+    });
+  });
+}
+
+// =====================================================================
+// BACKUP
+// =====================================================================
+
+function savedYears() {
+  const years = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const match = localStorage.key(i).match(/^stundenblatt_v1_(\d{4})$/);
+    if (match) years[match[1]] = JSON.parse(localStorage.getItem(match[0]));
+  }
+  return years;
+}
+
+function backupJson() {
+  return JSON.stringify({ app: 'stundenblatt', lastYear: state.year, years: savedYears() }, null, 2);
+}
+
+function exportBackup() {
+  if (!saveState()) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([backupJson()], { type: 'application/json' }));
+  link.download = `stundenblatt-sicherung-${new Date().toLocaleDateString('sv-SE')}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+async function importBackup(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  let backup, years;
+  try {
+    backup = JSON.parse(await file.text());
+    years = Object.keys(backup.years);
+    const valid = backup.app === 'stundenblatt' && years.length > 0 && years.every(y =>
+      /^\d{4}$/.test(y) && backup.years[y].months?.length === 12 && backup.years[y].months.every(m => Array.isArray(m.days)));
+    if (!valid) throw new Error('invalid backup');
+  } catch(e) {
+    alert('Diese Datei ist keine gültige Stundenblatt-Sicherung.');
+    return;
+  }
+  if (!confirm(`Die Daten für ${years.join(', ')} werden durch die Sicherung ersetzt. Fortfahren?`)) return;
+
+  years.forEach(y => localStorage.setItem(yearKey(y), JSON.stringify(backup.years[y])));
+  const year = years.includes(String(backup.lastYear)) ? Number(backup.lastYear) : Math.max(...years.map(Number));
+  localStorage.setItem(LAST_YEAR_KEY, year);
+  loadYear(year);
+  renderAll();
+  showToast('✅ Sicherung geladen');
+  scheduleAutoBackup();
+}
+
+async function resetAll() {
+  if (!confirm('Alle Daten aller Jahre zurücksetzen?')) return;
+  // Disconnect first, so the backup file keeps the data from before the reset
+  clearTimeout(backupTimer);
+  backupHandle = null;
+  try { await handleStore('readwrite', s => s.delete('backup')); } catch(e) {}
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    if (localStorage.key(i).startsWith(LEGACY_KEY)) localStorage.removeItem(localStorage.key(i));
+  }
+  location.reload();
+}
+
+// =====================================================================
+// AUTOMATIC BACKUP (needs the File System Access API: Chrome, Edge)
+// =====================================================================
+
+let backupHandle = null;
+let backupTimer = null;
+let backupQueue = Promise.resolve(); // writes run one after another
+
+// A file handle cannot go into localStorage, so it is kept in IndexedDB
+function handleStore(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('stundenblatt', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('handles');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction('handles', mode);
+      const request = action(tx.objectStore('handles'));
+      tx.oncomplete = () => { open.result.close(); resolve(request.result); };
+      tx.onerror = () => { open.result.close(); reject(tx.error); };
+    };
+  });
+}
+
+function showBackupStatus(status) {
+  const button = document.getElementById('backupStatus');
+  const time = new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  const views = {
+    ok:     [`✓ Auto-Sicherung ${time}`, null],
+    paused: ['⚠ Auto-Sicherung fortsetzen', resumeAutoBackup],
+    error:  ['⚠ Auto-Sicherung fehlgeschlagen – Datei neu wählen', setupAutoBackup],
+  };
+  [button.textContent, button.onclick] = views[status];
+  button.title = backupHandle ? backupHandle.name : '';
+  button.hidden = false;
+}
+
+async function setupAutoBackup() {
+  if (!window.showSaveFilePicker) {
+    alert('Dieser Browser kann nicht automatisch sichern. Bitte «Sicherung speichern» verwenden.');
+    return;
+  }
+  let handle;
+  try {
+    handle = await window.showSaveFilePicker({
+      suggestedName: 'stundenblatt-sicherung.json',
+      types: [{ description: 'Sicherung', accept: { 'application/json': ['.json'] } }],
+    });
+  } catch(e) {
+    if (e.name !== 'AbortError') showToast('⚠ Datei konnte nicht gewählt werden');
+    return;
+  }
+  backupHandle = handle;
+  try {
+    await handleStore('readwrite', s => s.put(handle, 'backup'));
+  } catch(e) {
+    alert('Die Datei kann nicht gemerkt werden. Die automatische Sicherung gilt nur bis zum Neuladen.');
+  }
+  saveState();
+}
+
+// The browser may ask for write access again after a reload; that needs a click
+async function resumeAutoBackup() {
+  if (await backupHandle.requestPermission({ mode: 'readwrite' }) === 'granted') scheduleAutoBackup();
+}
+
+function scheduleAutoBackup() {
+  if (!backupHandle) return;
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(() => { backupQueue = backupQueue.then(writeAutoBackup); }, 1000);
+}
+
+async function writeAutoBackup() {
+  if (!backupHandle) return;
+  try {
+    if (await backupHandle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+      showBackupStatus('paused');
+      return;
+    }
+    const writable = await backupHandle.createWritable();
+    await writable.write(backupJson());
+    await writable.close();
+    showBackupStatus('ok');
+  } catch(e) {
+    showBackupStatus('error');
+  }
+}
+
+async function initAutoBackup() {
+  try {
+    const handle = await handleStore('readonly', s => s.get('backup'));
+    if (!handle) return;
+    // Without stored data the next write would replace the backup with an empty sheet
+    if (!localStorage.getItem(LAST_YEAR_KEY)) {
+      await handleStore('readwrite', s => s.delete('backup'));
+      return;
+    }
+    backupHandle = handle;
+    scheduleAutoBackup();
+  } catch(e) {
+    showBackupStatus('error');
+  }
+}
+
+function showToast(msg) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1a2030;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity 0.2s';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+}
+
+// Auto-save on any change
+document.addEventListener('change', () => {
+  setTimeout(saveState, 300);
+});
+
+// Keyboard shortcut: Ctrl+S
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 's') {
+    e.preventDefault();
+    saveState();
+  }
+});
+
+// =====================================================================
+// BOOT
+// =====================================================================
+
+initState();
+try {
+  migrateStorage();
+  const lastYear = Number(localStorage.getItem(LAST_YEAR_KEY));
+  if (lastYear && !loadYear(lastYear)) showToast('⚠ Gespeicherte Daten konnten nicht geladen werden');
+} catch(e) {
+  showToast('⚠ Browserspeicher nicht verfügbar');
+}
+activeMonth = 0; // Start at January
+// On the phone, start with the current month and today's card unfolded
+const now = new Date();
+if (window.matchMedia(PHONE_QUERY).matches && now.getFullYear() === state.year) {
+  activeMonth = now.getMonth();
+  openDays.add(`${activeMonth}-${now.getDate() - 1}`);
+}
+renderAll();
+initAutoBackup();
+
+// =====================================================================
+// INSTALLABLE WEB APP: only when served from the web, not when opened as a file
+// =====================================================================
+
+if (location.protocol.startsWith('http')) {
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest';
+  manifest.href = 'manifest.webmanifest';
+  document.head.appendChild(manifest);
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  // Asks the browser not to discard the entries when the device runs short of space
+  navigator.storage?.persist?.();
+}
+</script>
+</body>
+</html>
