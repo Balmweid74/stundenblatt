@@ -43,6 +43,7 @@
   }
   .app-header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
   .app-header .subtitle { font-size: 12px; opacity: 0.8; }
+  .app-version { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.2); border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
 
   /* Config panel */
   .config-bar {
@@ -363,7 +364,8 @@
 
 <div class="app-header">
   <div>
-    <h1>📋 Stundenblatt</h1>
+    <!-- raise the number with every new version -->
+    <h1>📋 Stundenblatt <span class="app-version">V12</span></h1>
     <div class="subtitle">Arbeitszeiterfassung</div>
   </div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
