@@ -296,7 +296,9 @@
 
   /* Stopwatch */
   .timer-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 32px; }
-  .timer-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .timer-title { padding: 4px 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; background: none; border: none; cursor: pointer; }
+  .timer-title:hover { color: var(--text); }
+  .timer-tiles[hidden] { display: none; }
   .timer-status { font-size: 13px; color: var(--muted); }
   .timer-status strong { color: var(--text); }
   .timer-head .btn { margin-left: auto; }
@@ -337,6 +339,7 @@
 
   .print-btn { display: inline-block; }
   .phone-only { display: none; }
+  .month-table td[data-col=projtoggle] { display: none; } /* only the day cards have it */
 
   /* Phone, upright or sideways. The same query is used in the script (PHONE_QUERY) */
   @media screen and (max-width: 700px), screen and (max-height: 500px) and (pointer: coarse) {
@@ -415,6 +418,12 @@
     .month-table tr.day-row td[data-col=ph] { grid-column: 4; }
     .month-table tr.day-row td[data-col=ph]::before { content: '\00a0'; }
 
+    /* Empty projects are folded away; a field stays while it is being edited */
+    .month-table tr.day-row td[data-col=projtoggle] { display: block; order: 8; grid-column: 1 / -1; }
+    .month-table tr.day-row td[data-col=projtoggle] .btn { width: 100%; }
+    .month-table tr.day-row:not(.projs) td[data-col=pct]:has(input:placeholder-shown:not(:focus)),
+    .month-table tr.day-row:not(.projs) td[data-col=pct]:has(input:placeholder-shown:not(:focus)) + td[data-col=ph] { display: none; }
+
     .time-input, .proj-pct { width: 100%; font-size: 16px; padding: 8px 2px; border-color: var(--border); }
     .remark-input { font-size: 16px; padding: 8px; border-color: var(--border); }
     .remark-input:hover:not(:focus) { background: transparent; }
@@ -458,7 +467,7 @@
   <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
   <div>
     <!-- raise the number with every new version -->
-    <h1>Stundenblatt <span class="app-version">V17</span></h1>
+    <h1>Stundenblatt <span class="app-version">V19</span></h1>
     <div class="subtitle">Arbeitszeiterfassung</div>
   </div>
   <div class="header-right">
@@ -982,6 +991,27 @@ function labelCells(tr) {
   });
 }
 
+const openProjects = new Set(); // day cards that show all projects, kept across re-renders
+const projToggleText = open => open ? '▾ Nur ausgefüllte Projekte' : `▸ Alle Projekte (${state.projects.length})`;
+
+// Added after labelCells, which names the cells by their position
+function addProjectToggle(tr) {
+  if (!tr.querySelector('.proj-pct')) return;
+  const open = openProjects.has(tr.dataset.key);
+  tr.classList.toggle('projs', open);
+  const td = tr.insertCell();
+  td.dataset.col = 'projtoggle';
+  td.innerHTML = `<button type="button" class="btn btn-ghost" onclick="toggleDayProjects(this)">${projToggleText(open)}</button>`;
+}
+
+function toggleDayProjects(button) {
+  const tr = button.closest('tr');
+  const open = tr.classList.toggle('projs');
+  if (open) openProjects.add(tr.dataset.key);
+  else openProjects.delete(tr.dataset.key);
+  button.textContent = projToggleText(open);
+}
+
 // A tap on date, worked time or saldo unfolds or folds the day
 function toggleDayCard(e) {
   const td = e.target.closest('tr.day-row > td');
@@ -1234,6 +1264,7 @@ function renderTableBody(monthIdx) {
   tbody.appendChild(tr);
 
   Array.from(tbody.rows).forEach(labelCells);
+  tbody.querySelectorAll('tr.day-row').forEach(addProjectToggle);
   tbody.onclick = toggleDayCard;
 }
 
@@ -1703,6 +1734,21 @@ function toggleTimer(color) {
   renderAll();
 }
 
+// Whether the project tiles are unfolded; remembered on this device
+const TIMER_OPEN_KEY = 'stundenblatt_v1_timerOpen';
+let timerOpen = false;
+try { timerOpen = localStorage.getItem(TIMER_OPEN_KEY) === '1'; } catch(e) {}
+
+function toggleTimerTiles(button) {
+  timerOpen = !timerOpen;
+  try { localStorage.setItem(TIMER_OPEN_KEY, timerOpen ? '1' : '0'); } catch(e) {}
+  button.textContent = timerTitle();
+  button.setAttribute('aria-expanded', timerOpen);
+  button.closest('.project-bar').querySelector('.timer-tiles').hidden = !timerOpen;
+}
+
+const timerTitle = () => `${timerOpen ? '▾' : '▸'} Stoppuhr (${state.projects.length})`;
+
 function timerHtml() {
   const running = readTimer();
   const now = new Date();
@@ -1726,17 +1772,18 @@ function timerHtml() {
   if (running) {
     const start = new Date(running.start);
     const date = start.toDateString() === now.toDateString() ? '' : `${start.getDate()}.${start.getMonth() + 1}. `;
-    status = `Läuft seit ${date}${clockText(start)} · <strong class="timer-elapsed" data-start="${running.start}">${elapsedText(running.start)}</strong>`;
+    const project = state.projects.find(p => p.color === running.color);
+    status = `<strong>${escapeHtml(project ? project.name : 'Ohne Projekt')}</strong> · seit ${date}${clockText(start)} · <strong class="timer-elapsed" data-start="${running.start}">${elapsedText(running.start)}</strong>`;
   }
 
   return `
     <div class="project-bar">
       <div class="timer-head">
-        <span class="timer-title">Stoppuhr</span>
+        <button type="button" class="timer-title" aria-expanded="${timerOpen}" onclick="toggleTimerTiles(this)">${timerTitle()}</button>
         <span class="timer-status">${status}</span>
         ${running ? `<button type="button" class="btn btn-primary" onclick="toggleTimer('${running.color}')">■ Stopp</button>` : ''}
       </div>
-      <div class="timer-tiles">${tiles}</div>
+      <div class="timer-tiles" ${timerOpen ? '' : 'hidden'}>${tiles}</div>
     </div>`;
 }
 
