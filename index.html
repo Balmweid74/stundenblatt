@@ -210,8 +210,9 @@
 
   /* Project columns */
   .proj-pct {
-    width: 44px;
-    padding: 2px 4px;
+    width: 52px; /* fits 100 and 33.33 */
+    appearance: textfield; /* the arrows of a number field would cover the digits */
+    padding: 2px 1px;
     border: 1px solid transparent;
     border-radius: 4px;
     font-size: 12px;
@@ -224,12 +225,16 @@
   .proj-pct:hover { border-color: #3a3d4a; background: #22253a; }
   .proj-pct:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
   .proj-pct.over { border-color: var(--red); background: var(--red-bg); color: var(--red); }
-  .pct-warn { display: block; font-size: 10px; color: var(--red); font-weight: 600; white-space: nowrap; }
+  .pct-warn { display: block; width: 52px; font-size: 10px; line-height: 1.2; color: var(--red); font-weight: 600; }
 
-  .proj-h { font-size: 12px; color: var(--muted); font-family: 'Courier New', monospace; min-width: 42px; display: inline-block; text-align: right; }
+  .proj-pct::-webkit-inner-spin-button, .proj-pct::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-  /* Project header columns */
-  .proj-header { font-size: 10px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proj-h { font-size: 12px; color: var(--muted); font-family: 'Courier New', monospace; min-width: 36px; display: inline-block; text-align: right; }
+
+  /* Each project takes two narrow columns (percent, hours) under one header */
+  .month-table td.pct-cell { padding-left: 5px; padding-right: 1px; }
+  .month-table td.h-cell { padding-left: 1px; padding-right: 5px; }
+  .month-table th.proj-header { padding: 6px 5px; font-size: 10px; text-align: center; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Button strip */
   .actions { margin-bottom: 16px; }
@@ -341,7 +346,8 @@
     .remark-input { font-size: 16px; padding: 8px; border-color: var(--border); }
     .remark-input:hover:not(:focus) { background: transparent; }
     .month-table input[type=checkbox] { width: 22px; height: 22px; margin-top: 4px; }
-    .azg-hint, .pause-warn, .pct-warn { white-space: normal; }
+    .azg-hint, .pause-warn { white-space: normal; }
+    .pct-warn { width: auto; }
     .block-list { display: block; margin-bottom: 4px; }
   }
 
@@ -882,7 +888,7 @@ function renderMonth(container, monthIdx) {
   // Build project column headers HTML
   let projHeaderCols = '';
   state.projects.forEach((p, pi) => {
-    projHeaderCols += `<th class="proj-header" id="projHead-${pi}" title="${projTitle(p)}" style="border-bottom:3px solid ${p.color}">${projHeadHtml(p)}</th><th style="font-size:10px;color:var(--muted);border-bottom:3px solid ${p.color}">h</th>`;
+    projHeaderCols += `<th class="proj-header" colspan="2" id="projHead-${pi}" title="${projTitle(p)}" style="border-bottom:3px solid ${p.color}">${projHeadHtml(p)}</th>`;
   });
 
   const projRows = state.projects.map((p, pi) => `
@@ -944,6 +950,8 @@ function renderMonth(container, monthIdx) {
         <button class="btn btn-ghost" onclick="setupAutoBackup()">🔁 Automatisch sichern…</button>
         <button class="btn btn-ghost" onclick="this.nextElementSibling.click()">⬆ Sicherung laden</button>
         <input type="file" accept=".json,application/json" hidden onchange="importBackup(this)">
+        <button class="btn btn-ghost" onclick="this.nextElementSibling.click()">📥 Gleeo importieren</button>
+        <input type="file" accept=".csv,text/csv,text/comma-separated-values" hidden onchange="importGleeo(this)">
         <button class="btn btn-ghost" style="color:var(--red);margin-left:auto" onclick="resetAll()">↺ Zurücksetzen</button>
       </div>
     </details>
@@ -1087,7 +1095,7 @@ function insertDayRow(tbody, day, di, monthIdx, istMins, sollMins, saldoMins, cu
     <td colspan="4">
       <span class="block-list">${day.blocks.map(b => `${b.from}–${b.to}`).join(' · ')}</span>
       <button class="btn btn-ghost block-edit" onclick="editDay(${monthIdx},${di})">✎ ändern</button>
-      ${blockWarnings(day.blocks).map(w => `<span class="pause-warn" style="display:block">⚠ ${w}</span>`).join('')}
+      ${blockWarnings(day.blocks, true).map(w => `<span class="pause-warn" style="display:block">⚠ ${w}</span>`).join('')}
     </td>` : '';
 
   const timeFields = blockFields ? blockFields : isEditable ? `
@@ -1109,11 +1117,11 @@ function insertDayRow(tbody, day, di, monthIdx, istMins, sollMins, saldoMins, cu
     const pctH = pct > 0 ? minToHHMM(Math.round(istMins * pct / 100)) : '';
     if (isEditable && !day.isWeekend) {
       projCols += `
-        <td><input class="proj-pct" type="number" min="0" max="100" step="5" value="${pct||''}" placeholder="%" style="border-left:3px solid ${p.color}" data-m="${monthIdx}" data-d="${di}" data-p="${pi}" onchange="updateProj(this)"></td>
-        <td><span class="proj-h" style="color:${p.color}" id="ph-${monthIdx}-${di}-${pi}">${pctH}</span></td>
+        <td class="pct-cell"><input class="proj-pct" type="number" min="0" max="100" step="5" value="${pct||''}" placeholder="%" style="border-left:3px solid ${p.color}" data-m="${monthIdx}" data-d="${di}" data-p="${pi}" onchange="updateProj(this)"></td>
+        <td class="h-cell"><span class="proj-h" style="color:${p.color}" id="ph-${monthIdx}-${di}-${pi}">${pctH}</span></td>
       `;
     } else {
-      projCols += `<td></td><td></td>`;
+      projCols += `<td class="pct-cell"></td><td class="h-cell"></td>`;
     }
   });
 
@@ -1162,7 +1170,7 @@ function updatePctWarning(tr, day) {
     input.classList.toggle('over', over && input.value !== '');
     if (input.value !== '') filled.push(input);
   });
-  if (over) filled.pop()?.insertAdjacentHTML('afterend', `<span class="pct-warn">⚠ Total ${total}% (max. 100%)</span>`);
+  if (over) filled.pop()?.insertAdjacentHTML('afterend', `<span class="pct-warn" title="Total ${total}% (max. 100%)">⚠ Total ${total}%</span>`);
 }
 
 // Monday up to the given day, including days that fall in the previous month
@@ -1188,7 +1196,7 @@ function insertWeekTotalRow(tbody, day, di) {
   tr.className = 'week-total';
   tr.dataset.d = di;
   const projCols = state.projects.map((p, pi) =>
-    `<td></td><td><span class="proj-h" style="color:${p.color};font-weight:700" data-proj="${pi}">${weekProjText(week, pi)}</span></td>`
+    `<td class="pct-cell"></td><td class="h-cell"><span class="proj-h" style="color:${p.color};font-weight:700" data-proj="${pi}">${weekProjText(week, pi)}</span></td>`
   ).join('');
   tr.innerHTML = `
     <td><span class="kw-badge" style="background:#c7d2fe;color:#3730a3;white-space:nowrap">KW ${day.kw}</span></td>
@@ -1435,13 +1443,14 @@ function setDayBlocks(day, blocks) {
   day.endPM = second ? second.to : first ? first.to : '';
 }
 
-function blockWarnings(blocks) {
+// listed: the blocks are stored as a list, which never has a break deducted automatically
+function blockWarnings(blocks, listed = false) {
   const spans = blocks.map(b => [hhmmToMin(b.from), hhmmToMin(b.to)]);
   const limit = state.pauseAfterH * 60;
   const worked = spans.reduce((sum, [from, to]) => sum + to - from, 0);
   const hasBreak = spans.some(([from], i) => i > 0 && from - spans[i - 1][1] >= state.pauseDurMin);
   const warnings = [];
-  if (blocks.length === 1) {
+  if (blocks.length === 1 && !listed) {
     if (worked > limit) warnings.push(`${state.pauseDurMin} Min. Pause werden automatisch abgezogen`);
     return warnings;
   }
@@ -1885,6 +1894,7 @@ async function resetAll() {
 // AUTOMATIC BACKUP (needs the File System Access API: Chrome, Edge)
 // =====================================================================
 
+
 let backupHandle = null;
 let backupTimer = null;
 let backupQueue = Promise.resolve(); // writes run one after another
@@ -1982,6 +1992,170 @@ async function initAutoBackup() {
   } catch(e) {
     showBackupStatus('error');
   }
+}
+
+// =====================================================================
+// IMPORT FROM GLEEO TIME TRACKER (CSV export)
+// =====================================================================
+
+const SICK_TASK = 'Krank'; // entries with this task are sickness, not a project
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  text = text.replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i + 1] === '"') { field += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else if (c !== '\r') field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+// The entries of one year, grouped by "month-day". Equal lines in the export count once.
+function readGleeoDays(text, year) {
+  const [head, ...rows] = parseCsv(text);
+  const [project, task, start, end, number] = ['Project', 'Task', 'Start', 'End', 'Task-Extra-1'].map(name => head.indexOf(name));
+  if (Math.min(project, task, start, end) < 0) throw new Error('not a Gleeo export');
+  const stamp = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/;
+  const days = new Map(), seen = new Set(), notes = [];
+  for (const r of rows) {
+    const from = stamp.exec(r[start] || ''), to = stamp.exec(r[end] || '');
+    if (!from || !to || Number(from[1]) !== year) continue;
+    const id = [r[0], r[project], r[task], r[start], r[end]].join('|');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const fromMin = from[4] * 60 + Number(from[5]);
+    let toMin = to[4] * 60 + Number(to[5]);
+    if (r[end].slice(0, 10) !== r[start].slice(0, 10)) {
+      toMin = 23 * 60 + 59;
+      notes.push(`${from[3]}.${from[2]}.: Eintrag über Mitternacht endet um 23:59`);
+    }
+    if (toMin <= fromMin) continue; // entries without duration
+    const key = `${from[2] - 1}-${from[3] - 1}`;
+    if (!days.has(key)) days.set(key, []);
+    days.get(key).push({ from: fromMin, to: toMin, name: (r[task] || r[project]).trim(), code: (r[number] || '').trim() });
+  }
+  return { days, notes };
+}
+
+// Overlapping and adjoining entries become one work block
+function unionBlocks(entries) {
+  const spans = [];
+  [...entries].sort((a, b) => a.from - b.from).forEach(e => {
+    const last = spans[spans.length - 1];
+    if (last && e.from <= last[1]) last[1] = Math.max(last[1], e.to);
+    else spans.push([e.from, e.to]);
+  });
+  return spans.map(([from, to]) => ({ from: minToHHMM(from), to: minToHHMM(to) }));
+}
+
+// The index of the project for a Gleeo task; it is added if there is none yet
+function gleeoProject(name, code) {
+  let pi = state.projects.findIndex(p => p.name === name && p.code === code);
+  if (pi < 0 && code) pi = state.projects.findIndex(p => p.code === code);
+  if (pi < 0) {
+    pi = state.projects.push({ name, code, color: nextProjectColor(state.projects) }) - 1;
+    state.months.forEach(m => m.days.forEach(d => { d.projPct[pi] = 0; }));
+  }
+  return pi;
+}
+
+// Percentages with two decimals, rounded so that together they still match the whole
+function percentShares(minutes, total) {
+  const exact = minutes.map(m => m * 10000 / total);
+  const result = exact.map(Math.floor);
+  const rest = Math.round(exact.reduce((a, b) => a + b, 0)) - result.reduce((a, b) => a + b, 0);
+  exact.map((v, i) => [v - result[i], i]).sort((a, b) => b[0] - a[0]).slice(0, rest).forEach(([, i]) => result[i]++);
+  return result.map(v => v / 100);
+}
+
+// Replaces the times, sickness, holidays tick and project shares of one day
+function applyGleeoDay(day, entries) {
+  const length = list => list.reduce((sum, e) => sum + e.to - e.from, 0);
+  const total = length(entries);
+  const sickMins = length(entries.filter(e => e.name === SICK_TASK));
+  const minutes = new Map(); // project index -> minutes
+  entries.filter(e => e.name !== SICK_TASK).forEach(e => {
+    const pi = gleeoProject(e.name, e.code);
+    minutes.set(pi, (minutes.get(pi) || 0) + e.to - e.from);
+  });
+
+  day.isVacation = false;
+  day.projPct = state.projects.map(() => 0);
+  // A whole day of sickness becomes the tick, which counts as a full target day
+  day.isSick = sickMins === total && total >= getDayTargetMins(day);
+  setDayBlocks(day, []);
+  if (day.isSick) return;
+
+  const blocks = unionBlocks(entries);
+  // A single long block is kept as a list, else a break would be deducted that Gleeo did not
+  if (blocks.length === 1 && hhmmToMin(blocks[0].to) - hhmmToMin(blocks[0].from) > state.pauseAfterH * 60) day.blocks = blocks;
+  else setDayBlocks(day, blocks);
+
+  const shares = percentShares(Array.from(minutes.values()), total);
+  Array.from(minutes.keys()).forEach((pi, i) => { day.projPct[pi] = shares[i]; });
+
+  // Part of a day sick: the time counts as worked, the remark says why
+  const note = `${SICK_TASK} ${minToHHMM(sickMins)}`;
+  if (sickMins && !day.remark.includes(note)) day.remark = [day.remark, note].filter(Boolean).join(' · ');
+}
+
+async function importGleeo(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  let data;
+  try {
+    data = readGleeoDays(await file.text(), state.year);
+  } catch(e) {
+    alert('Diese Datei ist kein Gleeo-Export (CSV).');
+    return;
+  }
+
+  const short = day => `${day.date.getDate()}.${day.date.getMonth() + 1}.`;
+  const found = Array.from(data.days, ([key, entries]) => {
+    const [mi, di] = key.split('-').map(Number);
+    return { day: state.months[mi].days[di], entries };
+  });
+  const days = found.filter(f => !f.day.isWeekend);
+  if (!days.length) {
+    alert(`Die Datei enthält keine Einträge für ${state.year}. Für ein anderes Jahr zuerst oben das Jahr umstellen.`);
+    return;
+  }
+  const filled = days.filter(({ day }) => dayBlocks(day).length || day.isSick || day.isVacation).length;
+  const question = `${days.length} Tage aus Gleeo in das Jahr ${state.year} importieren?` +
+    (filled ? `\n\n${filled} davon haben schon Einträge und werden überschrieben.` : '');
+  if (!confirm(question)) return;
+
+  // New projects are added by total time, so that the most used one comes first
+  const totals = new Map();
+  days.forEach(({ entries }) => entries.filter(e => e.name !== SICK_TASK).forEach(e => {
+    const id = `${e.name}|${e.code}`;
+    const sum = totals.get(id) || { name: e.name, code: e.code, mins: 0 };
+    sum.mins += e.to - e.from;
+    totals.set(id, sum);
+  }));
+  Array.from(totals.values()).sort((a, b) => b.mins - a.mins).forEach(p => gleeoProject(p.name, p.code));
+
+  days.forEach(({ day, entries }) => applyGleeoDay(day, entries));
+  renderAll();
+  saveState();
+
+  const notes = [...data.notes];
+  const weekend = found.filter(f => f.day.isWeekend).map(f => short(f.day));
+  if (weekend.length) notes.push(`Nicht importiert (Wochenende): ${weekend.join(', ')}`);
+  const holiday = days.filter(({ day }) => day.isHoliday || day.isFeiertag).map(f => short(f.day));
+  if (holiday.length) notes.push(`Zeiten an Feiertagen (zählen als Plus): ${holiday.join(', ')}`);
+  const sick = days.filter(({ day }) => day.isSick).length;
+  alert([`✅ ${days.length} Tage importiert, davon ${sick} als Krank.`, ...notes, '', 'Bitte den Übertrag prüfen: Ferien stehen nicht im Export.'].join('\n'));
 }
 
 function showToast(msg) {
