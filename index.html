@@ -3,24 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#3b82f6">
+<meta name="theme-color" content="#1a1d27">
 <title>Stundenblatt 2026</title>
 <style>
   :root {
     --bg: #0f1117;
     --card: #1a1d27;
-    --border: #2a2d3a;
+    --surface2: #242837;
+    --border: #2e3347;
     --text: #e2e8f0;
-    --muted: #6b7280;
-    --accent: #3b82f6;
-    --accent-light: #1e2d4a;
-    --green: #22c55e;
+    --muted: #64748b;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --accent-light: #25284a;
+    --green: #10b981;
     --green-bg: #0d2318;
-    --red: #f87171;
+    --red: #ef4444;
     --red-bg: #2d1515;
-    --yellow: #fbbf24;
+    --yellow: #f59e0b;
     --yellow-bg: #2d2008;
-    --weekend: #13151f;
+    --weekend: #14161e;
     --holiday: #1e1a0d;
     --sick: #1e0d1a;
     --radius: 10px;
@@ -30,20 +32,15 @@
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
 
   /* Header */
-  .app-header {
-    background: var(--accent);
-    color: #fff;
-    padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
-  }
-  .app-header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-  .app-header .subtitle { font-size: 12px; opacity: 0.8; }
-  .app-version { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.2); border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+  .app-header { background: var(--card); border-bottom: 1px solid var(--border); padding: 17px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .app-icon { width: 24px; height: 24px; flex-shrink: 0; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .app-header h1 { font-size: 18px; font-weight: 600; }
+  .app-header .subtitle { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill, .app-version { border: 1px solid var(--border); background: var(--surface2); border-radius: 20px; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .pill { padding: 4px 11px; }
+  .pill strong, .pill b { color: var(--text); font-weight: 600; }
+  .app-version { font-size: 11px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
 
   /* Config panel */
   .config-bar {
@@ -59,7 +56,7 @@
   .config-bar strong { font-size: 13px; color: var(--text); }
   .config-bar input[type=number], .config-bar input[type=text] {
     width: 72px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
-    font-size: 13px; color: var(--text); background: var(--card);
+    font-size: 13px; color: var(--text); background: var(--surface2);
   }
   .config-bar input[type=time] {
     padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
@@ -72,24 +69,22 @@
   .main { display: flex; gap: 0; flex: 1; min-height: 0; }
 
   /* Navigation between the time sheet and the tools */
-  .top-nav { display: flex; gap: 4px; height: 41px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--border); }
-  .nav-item { background: none; border: none; border-bottom: 3px solid transparent; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .top-nav { display: flex; gap: 3px; height: 41px; padding: 7px 20px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .nav-item { background: none; border: 1px solid transparent; border-bottom: none; border-radius: 7px 7px 0 0; padding: 0 15px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap; }
   .nav-item:hover { color: var(--text); }
-  .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-light); }
+  .nav-item.active { color: var(--text); background: var(--card); border-color: var(--border); margin-bottom: -1px; }
   .page { display: none; }
   .page.active { display: block; }
 
   /* Tool pages */
-  .tool-head, .tool-bar, .confirm-bar, .import-bar { padding: 12px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
-  .tool-head { justify-content: space-between; background: var(--card); }
-  .tool-head h2 { font-size: 16px; }
-  .tool-stats { display: flex; gap: 20px; font-size: 12px; color: var(--muted); }
-  .tool-stats b { color: var(--text); }
+  .tool-bar, .confirm-bar, .import-bar { padding: 10px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .tool-bar { background: var(--card); }
   .tool-content { padding: 20px 24px; }
   .tool-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
-  .tab-bar { display: flex; gap: 3px; background: var(--card); border: 1px solid var(--border); padding: 3px; border-radius: 7px; }
+  .tool-empty svg { display: block; width: 48px; height: 48px; margin: 0 auto 14px; fill: none; stroke: var(--border); stroke-width: 1; }
+  .tab-bar { display: flex; gap: 3px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 7px; }
   .tab { padding: 5px 14px; border-radius: 5px; border: none; background: none; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted); }
-  .tab.active { background: var(--accent-light); color: var(--accent); }
+  .tab.active { background: var(--surface2); color: var(--text); }
   .proj-input.search-input { width: 170px; }
   .btn-red { background: none; border: 1px solid var(--red); color: var(--red); }
   .btn-red:hover { background: var(--red-bg); }
@@ -97,7 +92,7 @@
   .confirm-bar, .import-bar { display: none; }
   .confirm-bar.open, .import-bar.open { display: flex; }
   .confirm-bar { background: var(--red-bg); color: var(--red); }
-  .import-textarea { width: 100%; height: 80px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; resize: vertical; font-family: Consolas, monospace; font-size: 13px; color: var(--text); background: var(--card); }
+  .import-textarea { width: 100%; height: 80px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; resize: vertical; font-family: Consolas, monospace; font-size: 13px; color: var(--text); background: var(--surface2); }
   .import-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
   .rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 7px; }
@@ -120,15 +115,17 @@
   .sn-idx { font-size: 11px; color: var(--muted); width: 26px; text-align: right; flex-shrink: 0; }
   .sn-code { flex: 1; font-size: 15px; }
   .sn-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
-  .note-input { width: 220px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: transparent; }
+  .note-input { width: 220px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: var(--surface2); }
   .note-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
   .del-btn { background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px 8px; }
   .del-btn:hover { color: var(--red); }
 
   /* Month tabs sidebar */
   .months-sidebar {
-    width: 110px;
-    min-width: 110px;
+    width: 122px;
+    min-width: 122px;
+    padding: 6px;
+    gap: 2px;
     background: var(--card);
     border-right: 1px solid var(--border);
     display: flex;
@@ -136,17 +133,19 @@
     overflow-y: auto;
   }
   .month-tab {
-    padding: 12px 14px;
+    padding: 9px 11px;
+    flex-shrink: 0;
     cursor: pointer;
     font-size: 13px;
     font-weight: 500;
     color: var(--muted);
-    border-left: 3px solid transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
     transition: all 0.15s;
     white-space: nowrap;
   }
-  .month-tab:hover { background: var(--accent-light); color: var(--accent); }
-  .month-tab.active { background: var(--accent-light); color: var(--accent); border-left-color: var(--accent); font-weight: 700; }
+  .month-tab:hover { background: var(--surface2); color: var(--text); }
+  .month-tab.active { background: var(--surface2); color: var(--text); border-color: var(--accent); }
   .month-tab .month-saldo {
     font-size: 11px;
     font-weight: 400;
@@ -179,7 +178,7 @@
   .project-bar { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px; box-shadow: var(--shadow); }
   .project-bar summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
   .proj-row { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-  .proj-input { width: 260px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: var(--card); }
+  .proj-input { width: 260px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: var(--surface2); }
   .proj-input.code { width: 130px; }
   .entry-form .proj-input { color-scheme: dark; }
   .entry-form .proj-row { align-items: center; }
@@ -200,7 +199,7 @@
   .month-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
   .month-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .month-table th {
-    background: #13151f;
+    background: var(--surface2);
     border-bottom: 1px solid var(--border);
     padding: 8px 10px;
     text-align: left;
@@ -211,13 +210,14 @@
     letter-spacing: 0.4px;
     white-space: nowrap;
   }
-  .month-table td { padding: 7px 10px; border-bottom: 1px solid #22253a; vertical-align: middle; }
+  .month-table td { padding: 7px 10px; border-bottom: 1px solid var(--surface2); vertical-align: middle; }
   .month-table tr:last-child td { border-bottom: none; }
   .month-table tr.weekend td { background: var(--weekend); color: var(--muted); }
   .month-table tr.holiday td { background: var(--holiday); }
   .month-table tr.sick td { background: var(--sick); }
   .month-table tr.transferred td { background: var(--green-bg); }
-  .month-table tr.week-total td { background: #1a2040; font-weight: 600; border-top: 2px solid #2a3860; border-bottom: 2px solid #2a3860; font-size: 12px; }
+  .month-table tr.week-total td { background: #1e2138; font-weight: 600; border-top: 2px solid var(--border); border-bottom: 2px solid var(--border); font-size: 12px; }
+  .week-total .kw-badge { background: var(--accent-light); color: var(--accent-hover); white-space: nowrap; }
   .month-table tr.month-total-row td { background: var(--accent-light); font-weight: 700; border-top: 2px solid var(--accent); }
 
   .day-col { font-weight: 600; white-space: nowrap; }
@@ -236,8 +236,8 @@
     transition: all 0.15s;
     letter-spacing: 0.5px;
   }
-  .time-input:hover { border-color: #3a3d4a; background: #22253a; }
-  .time-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+  .time-input:hover { border-color: var(--border); background: var(--surface2); }
+  .time-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 2px rgba(99,102,241,0.25); }
   .time-input.invalid { border-color: var(--red) !important; background: var(--red-bg) !important; }
   .time-input.azg-warn { border-color: var(--yellow) !important; background: var(--yellow-bg) !important; color: var(--yellow) !important; }
   .azg-hint { font-size: 10px; color: var(--yellow); display: block; margin-top: 1px; white-space: nowrap; cursor: pointer; }
@@ -249,7 +249,7 @@
   .saldo-cell.pos { color: var(--green); }
   .saldo-cell.neg { color: var(--red); }
 
-  .kw-badge { background: #22253a; border-radius: 10px; padding: 1px 7px; font-size: 10px; color: var(--muted); font-weight: 600; }
+  .kw-badge { background: var(--surface2); border-radius: 10px; padding: 1px 7px; font-size: 10px; color: var(--muted); font-weight: 600; }
   .feiertag-check { cursor: pointer; accent-color: var(--accent); }
   .transfer-check { cursor: pointer; accent-color: var(--green); }
 
@@ -263,7 +263,7 @@
     color: var(--text);
     transition: all 0.15s;
   }
-  .remark-input:hover { border-color: var(--border); background: #f9fafb; }
+  .remark-input:hover { border-color: var(--border); background: var(--surface2); }
   .remark-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
 
   /* Project columns */
@@ -280,7 +280,7 @@
     font-family: 'Courier New', monospace;
     transition: all 0.15s;
   }
-  .proj-pct:hover { border-color: #3a3d4a; background: #22253a; }
+  .proj-pct:hover { border-color: var(--border); background: var(--surface2); }
   .proj-pct:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
   .proj-pct.over { border-color: var(--red); background: var(--red-bg); color: var(--red); }
   .pct-warn { display: block; width: 52px; font-size: 10px; line-height: 1.2; color: var(--red); font-weight: 600; }
@@ -294,15 +294,29 @@
   .month-table td.h-cell { padding-left: 1px; padding-right: 5px; }
   .month-table th.proj-header { padding: 6px 5px; font-size: 10px; text-align: center; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  /* Stopwatch */
+  .timer-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 32px; }
+  .timer-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .timer-status { font-size: 13px; color: var(--muted); }
+  .timer-status strong { color: var(--text); }
+  .timer-head .btn { margin-left: auto; }
+  .timer-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+  .timer-tile { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 9px 12px; text-align: left; font: inherit; color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 8px; cursor: pointer; }
+  .timer-tile:hover { border-color: var(--c); }
+  .timer-tile.running { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, var(--surface2)); box-shadow: 0 0 0 1px var(--c); }
+  .timer-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .timer-sub { font-size: 11px; color: var(--muted); min-height: 15px; }
+  .timer-tile.running .timer-sub { color: var(--text); }
+
   /* Button strip */
   .actions { margin-bottom: 16px; }
   .actions summary { cursor: pointer; width: max-content; font-size: 12px; color: var(--muted); }
   .btn-strip { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-  .btn { padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn { padding: 6px 13px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: background 0.15s, border-color 0.15s; }
   .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-ghost { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--border); border-color: var(--accent); }
 
   .month-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
 
@@ -327,6 +341,7 @@
   /* Phone, upright or sideways. The same query is used in the script (PHONE_QUERY) */
   @media screen and (max-width: 700px), screen and (max-height: 500px) and (pointer: coarse) {
     .app-header { padding: 10px 12px; gap: 8px; }
+    .header-right { gap: 6px; }
     .app-header .subtitle { display: none; }
     .app-header .btn { padding: 6px 10px; }
     .print-btn { display: none; }
@@ -338,8 +353,7 @@
     #page-time.active { display: block; height: auto; }
     .main { flex-direction: column; }
     .months-sidebar { width: 100%; min-width: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: none; border-bottom: 1px solid var(--border); scrollbar-width: none; }
-    .month-tab { flex-shrink: 0; border-left: none; border-bottom: 3px solid transparent; min-width: 70px; padding: 8px 12px; }
-    .month-tab.active { border-bottom-color: var(--accent); border-left-color: transparent; }
+    .month-tab { min-width: 70px; padding: 7px 11px; }
     .content { padding: 12px; overflow: visible; min-width: 0; }
     .month-title { margin-bottom: 10px; }
 
@@ -367,7 +381,7 @@
     .month-table tr.holiday { background: var(--holiday); }
     .month-table tr.sick { background: var(--sick); }
     .month-table tr.transferred { background: var(--green-bg); }
-    .month-table tr.week-total { background: #1a2040; border-color: #2a3860; margin-bottom: 14px; }
+    .month-table tr.week-total { background: #1e2138; margin-bottom: 14px; }
     .month-table tr.month-total-row { background: var(--accent-light); border-color: var(--accent); }
     .month-table tr td { display: block; padding: 5px 4px; min-width: 0; }
     .month-table tr[class] td { border: none; background: none; }
@@ -409,9 +423,9 @@
     .pct-warn { width: auto; }
     .block-list { display: block; margin-bottom: 4px; }
 
-    .top-nav { padding: 0; gap: 0; }
+    .top-nav { padding: 7px 6px 0; gap: 2px; }
     .nav-item { flex: 1; min-width: 0; padding: 0 4px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-    .tool-head, .tool-bar, .confirm-bar, .import-bar, .tool-content { padding: 10px 12px; }
+    .tool-bar, .confirm-bar, .import-bar, .tool-content { padding: 10px 12px; }
     .rs-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     .rs-card { padding: 8px; }
     .sn-label { font-size: 12px; white-space: nowrap; }
@@ -434,21 +448,22 @@
 <body>
 
 <nav class="top-nav">
-  <button class="nav-item active" data-page="time" onclick="showPage('time')">📋 Stundenblatt</button>
-  <button class="nav-item" data-page="rs" onclick="showPage('rs')">🏠 Radsatznummern</button>
-  <button class="nav-item" data-page="sn" onclick="showPage('sn')">🔖 SN-Generator</button>
+  <button class="nav-item active" data-page="time" onclick="showPage('time')">Stundenblatt</button>
+  <button class="nav-item" data-page="rs" onclick="showPage('rs')">Radsatznummern</button>
+  <button class="nav-item" data-page="sn" onclick="showPage('sn')">SN-Generator</button>
 </nav>
 
 <div class="page active" id="page-time">
 <div class="app-header">
+  <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
   <div>
     <!-- raise the number with every new version -->
-    <h1>📋 Stundenblatt <span class="app-version">V14</span></h1>
+    <h1>Stundenblatt <span class="app-version">V17</span></h1>
     <div class="subtitle">Arbeitszeiterfassung</div>
   </div>
-  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-    <label style="color:#fff;font-size:13px;">Jahr: <strong id="yearLabel">2026</strong></label>
-    <label style="color:#fff;font-size:13px;">Pensum: <strong id="pensumLabel">100%</strong></label>
+  <div class="header-right">
+    <span class="pill">Jahr: <strong id="yearLabel">2026</strong></span>
+    <span class="pill">Pensum: <strong id="pensumLabel">100%</strong></span>
     <button class="btn btn-ghost" id="backupStatus" hidden></button>
     <button class="btn btn-ghost print-btn" onclick="window.print()">🖨 Drucken</button>
     <button class="btn btn-ghost phone-only" onclick="document.querySelector('.config-bar').classList.toggle('open')">⚙ Einstellungen</button>
@@ -462,7 +477,10 @@
   <label>Pensum (%):
     <input type="number" id="cfgPensum" value="100" min="10" max="100" step="10" onchange="recalcAll()">
   </label>
-  <label title="Soll pro Woche ohne Feiertage, nach Pensum">Wochenarbeitszeit: <strong id="weekTargetLabel">41:00</strong></label>
+  <label title="Soll pro Woche bei 100%, ohne Feiertage">Wochenarbeitszeit:
+    <input type="text" id="cfgWeek" inputmode="decimal" value="41:00" placeholder="hh:mm" onchange="setWeekTime(this)">
+    <strong id="weekTargetLabel"></strong>
+  </label>
   <label>AZG Pause ab (h):
     <input type="number" id="cfgPauseAfter" value="5" min="1" max="8" step="0.5" onchange="recalcAll()">
   </label>
@@ -486,12 +504,16 @@
 
 <!-- Changes on the tool pages stay there, so they do not save the time sheet -->
 <div class="page" id="page-rs" onchange="event.stopPropagation()">
-  <div class="tool-head">
-    <h2>Radsatznummern RS / 0001 – RS / 9999</h2>
-    <div class="tool-stats">
-      <span>Vergeben: <b id="rs-used">0</b></span>
-      <span>Frei: <b id="rs-free">9999</b></span>
-      <span>Gesamt: <b>9999</b></span>
+  <div class="app-header">
+    <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+    <div>
+      <h1>Radsatznummern</h1>
+      <div class="subtitle">RS / 0001 – RS / 9999</div>
+    </div>
+    <div class="header-right">
+      <span class="pill">Vergeben: <b id="rs-used">0</b></span>
+      <span class="pill">Frei: <b id="rs-free">9999</b></span>
+      <span class="pill">Gesamt: <b>9999</b></span>
     </div>
   </div>
   <div class="tool-bar">
@@ -526,12 +548,16 @@
 </div>
 
 <div class="page" id="page-sn" onchange="event.stopPropagation()">
-  <div class="tool-head">
-    <h2>SN-Generator</h2>
-    <div class="tool-stats">
-      <span>Gesamt: <b id="sn-total">0</b></span>
-      <span>Erledigt: <b id="sn-done">0</b></span>
-      <span>Offen: <b id="sn-open">0</b></span>
+  <div class="app-header">
+    <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    <div>
+      <h1>SN-Generator</h1>
+      <div class="subtitle">Platzhalter für Seriennummern</div>
+    </div>
+    <div class="header-right">
+      <span class="pill">Gesamt: <b id="sn-total">0</b></span>
+      <span class="pill">Erledigt: <b id="sn-done">0</b></span>
+      <span class="pill">Offen: <b id="sn-open">0</b></span>
     </div>
   </div>
   <div class="tool-bar">
@@ -552,7 +578,7 @@
   </div>
   <div class="tool-content">
     <div class="sn-list" id="sn-list"></div>
-    <div class="tool-empty" id="sn-empty" hidden>🔖 Noch keine Seriennummern — klicke <strong>SN generieren</strong></div>
+    <div class="tool-empty" id="sn-empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>Noch keine Seriennummern — klicke <strong>SN generieren</strong></div>
   </div>
 </div>
 
@@ -587,6 +613,7 @@ let state = {
   pensum: 1.0,
   pauseAfterH: 5,
   pauseDurMin: 30,
+  weekMins: 2460, // weekly working time at 100%; same value as DEFAULT_WEEK_MINS below
   saldoCarryoverPlus: 0,
   saldoCarryoverMinus: 0, // in minutes
   monthCarry: Array(12).fill(null), // carry-over set by hand per month (minutes); null = from the month before
@@ -781,17 +808,35 @@ function initState() {
 // CALCULATIONS
 // =====================================================================
 
-const FULL_DAY_MINS = 492; // 08:12 at 100%
+const DEFAULT_WEEK_MINS = 2460; // 41:00 at 100%, i.e. 08:12 per day
 
-// The target follows the pensum. Rounding is spread over Monday to Friday, so that a
+// The target follows the weekly working time and the pensum. Rounding is spread over Monday to Friday, so that a
 // whole week adds up exactly (80% = 32:48), with single days differing by one minute.
 function getDayTargetMins(day) {
   if (day.isWeekend) return 0;
-  const daily = FULL_DAY_MINS * state.pensum;
+  const daily = state.weekMins / 5 * state.pensum;
   return Math.round(daily * day.dayOfWeek) - Math.round(daily * (day.dayOfWeek - 1));
 }
 
-const dailyTargetText = () => minToHHMM(Math.round(FULL_DAY_MINS * state.pensum));
+const dailyTargetText = () => minToHHMM(Math.round(state.weekMins / 5 * state.pensum));
+
+// The field holds the weekly time at 100%; below that the resulting target is shown next to it
+function syncWeekField() {
+  document.getElementById('cfgWeek').value = minToHHMM(state.weekMins);
+  const pct = Math.round(state.pensum * 100);
+  document.getElementById('weekTargetLabel').textContent =
+    pct < 100 ? `→ ${minToHHMM(Math.round(state.weekMins * state.pensum))} bei ${pct}%` : '';
+}
+
+function setWeekTime(input) {
+  const mins = parseCarry(input.value);
+  if (mins === null || mins < 60 || mins > 60 * 60) {
+    showToast('⚠ Wochenarbeitszeit als hh:mm eingeben, z.B. 41:00');
+  } else {
+    state.weekMins = mins;
+  }
+  renderAll();
+}
 
 // Worked time of a day: from the block list if there is one, else from the four time fields
 function workOf(day) {
@@ -962,7 +1007,7 @@ function renderSidebar() {
     const s = saldos[i].monthSaldo;
     const div = document.createElement('div');
     div.className = 'month-tab' + (i === activeMonth ? ' active' : '');
-    const saldoColor = s >= 0 ? '#16a34a' : '#dc2626';
+    const saldoColor = s >= 0 ? 'var(--green)' : 'var(--red)';
     div.innerHTML = `<strong>${name.slice(0,3)}</strong>
       <span class="month-saldo" style="color:${saldoColor}">${minToHHMM(s)}</span>`;
     div.onclick = () => { activeMonth = i; renderAll(); };
@@ -981,7 +1026,7 @@ function renderContent() {
   } else {
     renderMonth(content, activeMonth);
   }
-  document.getElementById('weekTargetLabel').textContent = minToHHMM(Math.round(FULL_DAY_MINS * 5 * state.pensum));
+  syncWeekField();
   syncCarryFields();
 }
 
@@ -1056,6 +1101,7 @@ function renderMonth(container, monthIdx) {
 
   container.innerHTML = `
     <div class="month-title">${m.name} ${state.year}</div>
+    ${timerHtml()}
     <div class="summary-row">
       <div class="summary-card">
         <div class="label">Ist</div>
@@ -1354,7 +1400,7 @@ function insertWeekTotalRow(tbody, day, di) {
     `<td class="pct-cell"></td><td class="h-cell"><span class="proj-h" style="color:${p.color};font-weight:700" data-proj="${pi}">${weekProjText(week, pi)}</span></td>`
   ).join('');
   tr.innerHTML = `
-    <td><span class="kw-badge" style="background:#c7d2fe;color:#3730a3;white-space:nowrap">KW ${day.kw}</span></td>
+    <td><span class="kw-badge">KW ${day.kw}</span></td>
     <td style="font-size:12px;white-space:nowrap">Total Woche</td>
     <td></td>
     <td></td><td></td><td></td><td></td>
@@ -1549,6 +1595,153 @@ function updateProj(input) {
     const week = weekDaysUpTo(state.months[mi].days[tr.dataset.d]);
     tr.querySelector(`[data-proj="${pi}"]`).textContent = weekProjText(week, pi);
   });
+}
+
+// =====================================================================
+// STOPWATCH: a tap on a project starts the time, a tap again stops it
+// =====================================================================
+
+// Under the stundenblatt_v1 prefix, so that "Zurücksetzen" removes it too
+const TIMER_KEY = 'stundenblatt_v1_timer';
+
+// A project is remembered by its color, which is unique and survives renaming; '' = no project
+function readTimer() {
+  try {
+    const t = JSON.parse(localStorage.getItem(TIMER_KEY));
+    if (!Number.isFinite(t?.start)) return null;
+    // The color goes into the page, so only the two forms the app creates are accepted
+    const color = /^(#[0-9a-f]{6}|hsl\(\d{1,3}, 75%, 68%\))$/i.test(t.color) ? t.color : '';
+    return { color, start: t.start };
+  } catch(e) {
+    return null;
+  }
+}
+
+const dayOf = date => state.months[date.getMonth()].days[date.getDate() - 1];
+const clockText = date => `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+const elapsedText = start => minToHHMM(Math.max(0, Math.floor(Date.now() / 60000) - Math.floor(start / 60000)));
+const isIncomplete = blocks => blocks.some(b => !b.from || !b.to || b.to <= b.from);
+const INCOMPLETE_TEXT = 'An diesem Tag stehen unvollständige Zeiten in der Tabelle. Bitte zuerst ergänzen.';
+
+// Exact times: a single long block is kept as a list, else a break would be deducted that was not taken
+function setExactBlocks(day, blocks) {
+  setDayBlocks(day, blocks);
+  if (blocks.length === 1 && hhmmToMin(blocks[0].to) - hhmmToMin(blocks[0].from) > state.pauseAfterH * 60) {
+    setDayBlocks(day, []);
+    day.blocks = blocks;
+  }
+}
+
+// Adds the time from..to (minutes of the day) to a day and shifts the project percentages along
+function addTimedWork(day, from, to, pi) {
+  const before = dayBlocks(day).map(b => ({ from: hhmmToMin(b.from), to: hhmmToMin(b.to) }));
+  const oldIst = before.length ? workOf(day).istMins : 0;
+  const minutes = state.projects.map((p, i) => oldIst * (day.projPct[i] || 0) / 100);
+  const length = blocks => blocks.reduce((sum, b) => sum + hhmmToMin(b.to) - hhmmToMin(b.from), 0);
+  const after = unionBlocks([...before, { from, to }]);
+  // Time that was already entered is not counted twice
+  if (pi >= 0) minutes[pi] += length(after) - length(unionBlocks(before));
+  setExactBlocks(day, after);
+  day.isSick = day.isVacation = false;
+  if (oldIst || pi >= 0) day.projPct = percentShares(minutes, workOf(day).istMins);
+}
+
+function showYear(year) {
+  document.getElementById('cfgYear').value = year;
+  rebuildApp();
+  return state.year === year;
+}
+
+// Writes the running time into its day; false if that failed and the stopwatch has to keep running
+function bookTimer(timer, now) {
+  const start = new Date(timer.start);
+  const sameDay = start.toDateString() === now.toDateString();
+  const from = start.getHours() * 60 + start.getMinutes();
+  const to = sameDay ? now.getHours() * 60 + now.getMinutes() : 23 * 60 + 59;
+  if (to <= from) return true; // less than a minute
+  const viewed = state.year;
+  if (start.getFullYear() !== viewed && !showYear(start.getFullYear())) return false;
+  const day = dayOf(start);
+  let saved = false;
+  if (isIncomplete(dayBlocks(day))) {
+    alert(INCOMPLETE_TEXT);
+  } else {
+    addTimedWork(day, from, to, state.projects.findIndex(p => p.color === timer.color));
+    saved = saveState();
+  }
+  if (state.year !== viewed) showYear(viewed);
+  if (saved && !sameDay) alert(`Die Stoppuhr lief seit dem ${start.toLocaleDateString('de-CH')} weiter. Der Eintrag endet um 23:59 – bitte dort korrigieren.`);
+  return saved;
+}
+
+function mayStart(now) {
+  if (now.getFullYear() !== state.year) { showToast(`⚠ Bitte zuerst oben das Jahr auf ${now.getFullYear()} umstellen`); return false; }
+  const day = dayOf(now);
+  if (day.isWeekend) { showToast('⚠ Am Wochenende können keine Zeiten erfasst werden'); return false; }
+  if (isIncomplete(dayBlocks(day))) { alert(INCOMPLETE_TEXT); return false; }
+  if (day.isSick || day.isVacation) {
+    if (!confirm('Heute ist als Krank oder Ferien markiert. Markierung entfernen?')) return false;
+    day.isSick = day.isVacation = false;
+    saveState();
+  }
+  return true;
+}
+
+// Stops what is running; unless it was the tapped project itself, that one starts
+function toggleTimer(color) {
+  const running = readTimer();
+  const now = new Date();
+  if (running && !bookTimer(running, now)) return;
+  try {
+    localStorage.removeItem(TIMER_KEY);
+    if ((!running || running.color !== color) && mayStart(now)) {
+      localStorage.setItem(TIMER_KEY, JSON.stringify({ color, start: now.getTime() }));
+    }
+  } catch(e) {
+    showToast('⚠ Speichern fehlgeschlagen');
+  }
+  renderAll();
+}
+
+function timerHtml() {
+  const running = readTimer();
+  const now = new Date();
+  const today = now.getFullYear() === state.year ? dayOf(now) : null;
+  const ist = today ? calcDay(today).istMins : 0;
+
+  const tiles = [...state.projects, { name: 'Ohne Projekt', code: '', color: '' }].map((p, pi) => {
+    const active = running?.color === p.color;
+    const booked = pi < state.projects.length ? Math.round(ist * (today?.projPct[pi] || 0) / 100) : 0;
+    return `
+      <button type="button" class="timer-tile${active ? ' running' : ''}" style="--c:${p.color || 'var(--muted)'}" onclick="toggleTimer('${p.color}')" aria-pressed="${active}">
+        <span class="timer-name">${escapeHtml(p.name)}</span>
+        <span class="timer-sub">${escapeHtml(p.code)}</span>
+        <span class="timer-sub">${active
+          ? `■ läuft <span class="timer-elapsed" data-start="${running.start}">${elapsedText(running.start)}</span>`
+          : `▶ ${booked ? `heute ${minToHHMM(booked)}` : 'starten'}`}</span>
+      </button>`;
+  }).join('');
+
+  let status = ist ? `Heute ${minToHHMM(ist)}` : '';
+  if (running) {
+    const start = new Date(running.start);
+    const date = start.toDateString() === now.toDateString() ? '' : `${start.getDate()}.${start.getMonth() + 1}. `;
+    status = `Läuft seit ${date}${clockText(start)} · <strong class="timer-elapsed" data-start="${running.start}">${elapsedText(running.start)}</strong>`;
+  }
+
+  return `
+    <div class="project-bar">
+      <div class="timer-head">
+        <span class="timer-title">Stoppuhr</span>
+        <span class="timer-status">${status}</span>
+        ${running ? `<button type="button" class="btn btn-primary" onclick="toggleTimer('${running.color}')">■ Stopp</button>` : ''}
+      </div>
+      <div class="timer-tiles">${tiles}</div>
+    </div>`;
+}
+
+function updateElapsed() {
+  document.querySelectorAll('.timer-elapsed').forEach(el => { el.textContent = elapsedText(Number(el.dataset.start)); });
 }
 
 // =====================================================================
@@ -1763,6 +1956,7 @@ function updateProject(pi, field, input) {
 }
 
 function removeProject(pi) {
+  if (readTimer()?.color === state.projects[pi].color) { alert('Auf diesem Projekt läuft die Stoppuhr. Bitte zuerst stoppen.'); return; }
   if (!confirm(`Projekt "${state.projects[pi].name}" löschen? Die erfassten Prozentwerte gehen verloren.`)) return;
   state.projects.splice(pi, 1);
   state.months.forEach(m => m.days.forEach(d => d.projPct.splice(pi, 1)));
@@ -1870,6 +2064,7 @@ function saveState() {
   const data = {
     year: state.year,
     pensum: state.pensum,
+    weekMins: state.weekMins,
     pauseAfterH: state.pauseAfterH,
     fiveHourRule: true,
     pauseDurMin: state.pauseDurMin,
@@ -1951,6 +2146,7 @@ function applyData(data, year) {
   document.getElementById('cfgPensum').value = Math.round(num(data.pensum, 1) * 100);
   document.getElementById('cfgPauseAfter').value = pauseAfterH;
   document.getElementById('cfgPauseDur').value = num(data.pauseDurMin, 30);
+  state.weekMins = num(data.weekMins, DEFAULT_WEEK_MINS);
   state.saldoCarryoverPlus = num(data.saldoCarryoverPlus, 0);
   state.saldoCarryoverMinus = num(data.saldoCarryoverMinus, 0);
   state.monthCarry = Array.from({ length: 12 }, (_, i) => i > 0 ? num(data.monthCarry?.[i], null) : null);
@@ -2259,9 +2455,7 @@ function applyGleeoDay(day, entries) {
   if (day.isSick) return;
 
   const blocks = unionBlocks(entries);
-  // A single long block is kept as a list, else a break would be deducted that Gleeo did not
-  if (blocks.length === 1 && hhmmToMin(blocks[0].to) - hhmmToMin(blocks[0].from) > state.pauseAfterH * 60) day.blocks = blocks;
-  else setDayBlocks(day, blocks);
+  setExactBlocks(day, blocks);
 
   const shares = percentShares(Array.from(minutes.values()), total);
   Array.from(minutes.keys()).forEach((pi, i) => { day.projPct[pi] = shares[i]; });
@@ -2326,7 +2520,7 @@ function showToast(msg) {
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'toast';
-    toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1a2030;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity 0.2s';
+    toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity 0.2s';
     document.body.appendChild(toast);
   }
   toast.textContent = msg;
@@ -2519,6 +2713,10 @@ if (window.matchMedia(PHONE_QUERY).matches && now.getFullYear() === state.year) 
 }
 renderAll();
 initAutoBackup();
+
+// The running time on screen; also refreshed when the app comes back to the front
+setInterval(updateElapsed, 10000);
+document.addEventListener('visibilitychange', updateElapsed);
 
 // =====================================================================
 // INSTALLABLE WEB APP: only when served from the web, not when opened as a file
