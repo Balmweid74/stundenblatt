@@ -66,7 +66,61 @@
   }
 
   /* Layout */
-  .main { display: flex; gap: 0; height: calc(100vh - 120px); }
+  .main { display: flex; gap: 0; height: calc(100vh - 161px); }
+
+  /* Navigation between the time sheet and the tools */
+  .top-nav { display: flex; gap: 4px; height: 41px; padding: 0 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .nav-item { background: none; border: none; border-bottom: 3px solid transparent; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .nav-item:hover { color: var(--text); }
+  .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-light); }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Tool pages */
+  .tool-head, .tool-bar, .confirm-bar, .import-bar { padding: 12px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .tool-head { justify-content: space-between; background: var(--card); }
+  .tool-head h2 { font-size: 16px; }
+  .tool-stats { display: flex; gap: 20px; font-size: 12px; color: var(--muted); }
+  .tool-stats b { color: var(--text); }
+  .tool-content { padding: 20px 24px; }
+  .tool-empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .tab-bar { display: flex; gap: 3px; background: var(--card); border: 1px solid var(--border); padding: 3px; border-radius: 7px; }
+  .tab { padding: 5px 14px; border-radius: 5px; border: none; background: none; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted); }
+  .tab.active { background: var(--accent-light); color: var(--accent); }
+  .proj-input.search-input { width: 170px; }
+  .btn-red { background: none; border: 1px solid var(--red); color: var(--red); }
+  .btn-red:hover { background: var(--red-bg); }
+  .btn-red-solid { background: #dc2626; color: #fff; }
+  .confirm-bar, .import-bar { display: none; }
+  .confirm-bar.open, .import-bar.open { display: flex; }
+  .confirm-bar { background: var(--red-bg); color: var(--red); }
+  .import-textarea { width: 100%; height: 80px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; resize: vertical; font-family: Consolas, monospace; font-size: 13px; color: var(--text); background: var(--card); }
+  .import-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 7px; }
+  .rs-card, .sn-row { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; }
+  .rs-card { padding: 9px 12px; justify-content: space-between; gap: 8px; content-visibility: auto; contain-intrinsic-height: auto 47px; }
+  .rs-card.used { opacity: 0.55; }
+  .sn-label, .sn-code { font-family: 'Cascadia Code', Consolas, monospace; font-weight: 600; }
+  .rs-card.used .sn-label, .sn-row.done .sn-code { text-decoration: line-through; color: var(--muted); }
+  .btn-assign, .btn-unassign { border-radius: 6px; padding: 4px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-assign { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .btn-unassign { background: none; border: 1px solid var(--border); color: var(--muted); }
+  .btn-unassign:hover { border-color: var(--red); color: var(--red); }
+
+  .sn-list { display: flex; flex-direction: column; gap: 7px; }
+  .sn-row { padding: 10px 16px; gap: 12px; }
+  .sn-row.done { opacity: 0.55; }
+  .check-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); background: none; color: #fff; cursor: pointer; flex-shrink: 0; }
+  .check-btn:hover { border-color: var(--green); }
+  .sn-row.done .check-btn { border-color: var(--green); background: var(--green); }
+  .sn-idx { font-size: 11px; color: var(--muted); width: 26px; text-align: right; flex-shrink: 0; }
+  .sn-code { flex: 1; font-size: 15px; }
+  .sn-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .note-input { width: 220px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; color: var(--text); background: transparent; }
+  .note-input:focus { outline: none; border-color: var(--accent); background: var(--accent-light); }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--muted); padding: 4px 8px; }
+  .del-btn:hover { color: var(--red); }
 
   /* Month tabs sidebar */
   .months-sidebar {
@@ -350,10 +404,22 @@
     .azg-hint, .pause-warn { white-space: normal; }
     .pct-warn { width: auto; }
     .block-list { display: block; margin-bottom: 4px; }
+
+    .top-nav { padding: 0; gap: 0; }
+    .nav-item { flex: 1; min-width: 0; padding: 0 4px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .tool-head, .tool-bar, .confirm-bar, .import-bar, .tool-content { padding: 10px 12px; }
+    .rs-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .rs-card { padding: 8px; }
+    .sn-label { font-size: 12px; white-space: nowrap; }
+    .btn-assign { padding: 4px 8px; }
+    .tab, .btn-assign, .btn-unassign { min-height: 36px; }
+    .sn-row { flex-wrap: wrap; padding: 10px; gap: 8px; }
+    .note-input { order: 1; width: 100%; font-size: 16px; padding: 8px; }
+    .import-textarea { font-size: 16px; }
   }
 
   @media print {
-    .months-sidebar, .config-bar, .project-bar, .actions, .app-header, .block-edit { display: none !important; }
+    .months-sidebar, .config-bar, .project-bar, .actions, .app-header, .block-edit, .top-nav, .tool-bar { display: none !important; }
     .main { height: auto; display: block; }
     .content { overflow: visible; padding: 0; }
     .month-table-wrap { border: 1px solid var(--border); }
@@ -362,10 +428,17 @@
 </head>
 <body>
 
+<nav class="top-nav">
+  <button class="nav-item active" data-page="time" onclick="showPage('time')">📋 Stundenblatt</button>
+  <button class="nav-item" data-page="rs" onclick="showPage('rs')">🏠 Radsatznummern</button>
+  <button class="nav-item" data-page="sn" onclick="showPage('sn')">🔖 SN-Generator</button>
+</nav>
+
+<div class="page active" id="page-time">
 <div class="app-header">
   <div>
     <!-- raise the number with every new version -->
-    <h1>📋 Stundenblatt <span class="app-version">V12</span></h1>
+    <h1>📋 Stundenblatt <span class="app-version">V13</span></h1>
     <div class="subtitle">Arbeitszeiterfassung</div>
   </div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
@@ -402,6 +475,79 @@
 <div class="main">
   <div class="months-sidebar" id="monthsSidebar"></div>
   <div class="content" id="mainContent"></div>
+</div>
+</div><!-- /page-time -->
+
+<!-- Changes on the tool pages stay there, so they do not save the time sheet -->
+<div class="page" id="page-rs" onchange="event.stopPropagation()">
+  <div class="tool-head">
+    <h2>Radsatznummern RS / 0001 – RS / 9999</h2>
+    <div class="tool-stats">
+      <span>Vergeben: <b id="rs-used">0</b></span>
+      <span>Frei: <b id="rs-free">9999</b></span>
+      <span>Gesamt: <b>9999</b></span>
+    </div>
+  </div>
+  <div class="tool-bar">
+    <div class="tab-bar">
+      <button class="tab active" onclick="rsSetView('free',this)">Frei</button>
+      <button class="tab" onclick="rsSetView('used',this)">Vergeben</button>
+      <button class="tab" onclick="rsSetView('all',this)">Alle</button>
+    </div>
+    <input class="proj-input search-input" id="rs-search" placeholder="Suchen… z.B. 0145" aria-label="Suchen" oninput="rsRender()">
+    <button class="btn btn-ghost" onclick="toggleBox('rs-import')">⬆ Importieren</button>
+    <button class="btn btn-ghost" onclick="rsExport()">⬇ CSV</button>
+    <button class="btn btn-red" onclick="toggleBox('rs-confirm')">Reset</button>
+  </div>
+  <div class="confirm-bar" id="rs-confirm">
+    ⚠️ Alle Markierungen löschen?
+    <button class="btn btn-red-solid" onclick="rsDoReset()">Ja, zurücksetzen</button>
+    <button class="btn btn-ghost" onclick="toggleBox('rs-confirm')">Abbrechen</button>
+  </div>
+  <div class="import-bar" id="rs-import">
+    <div style="flex:1;min-width:200px">
+      <textarea class="import-textarea" id="rs-import-text" aria-label="Vergebene Nummern"
+        placeholder="Vergebene Nummern einfügen, eine pro Zeile:&#10;RS / 0001&#10;RS / 0104_Archiviert&#10;0272*&#10;..."></textarea>
+      <div class="import-hint">Erkennt: RS / 0001 · RS/0001 · 0001 · 1 · _Archiviert-Varianten</div>
+    </div>
+    <button class="btn btn-primary" onclick="rsDoImport()">Importieren</button>
+    <button class="btn btn-ghost" onclick="toggleBox('rs-import')">Abbrechen</button>
+  </div>
+  <div class="tool-content">
+    <div class="rs-grid" id="rs-grid"></div>
+    <div class="tool-empty" id="rs-empty" hidden></div>
+  </div>
+</div>
+
+<div class="page" id="page-sn" onchange="event.stopPropagation()">
+  <div class="tool-head">
+    <h2>SN-Generator</h2>
+    <div class="tool-stats">
+      <span>Gesamt: <b id="sn-total">0</b></span>
+      <span>Erledigt: <b id="sn-done">0</b></span>
+      <span>Offen: <b id="sn-open">0</b></span>
+    </div>
+  </div>
+  <div class="tool-bar">
+    <button class="btn btn-primary" onclick="snGenerate()">+ SN generieren</button>
+    <button class="btn btn-ghost" onclick="snClearDone()">Erledigte löschen</button>
+    <div class="tab-bar">
+      <button class="tab active" onclick="snSetFilter('all',this)">Alle</button>
+      <button class="tab" onclick="snSetFilter('open',this)">Offen</button>
+      <button class="tab" onclick="snSetFilter('done',this)">Erledigt</button>
+    </div>
+    <button class="btn btn-ghost" onclick="snExport()">⬇ CSV</button>
+    <button class="btn btn-red" onclick="toggleBox('sn-confirm')">Reset</button>
+  </div>
+  <div class="confirm-bar" id="sn-confirm">
+    ⚠️ Alle SN-Einträge löschen?
+    <button class="btn btn-red-solid" onclick="snDoReset()">Ja, zurücksetzen</button>
+    <button class="btn btn-ghost" onclick="toggleBox('sn-confirm')">Abbrechen</button>
+  </div>
+  <div class="tool-content">
+    <div class="sn-list" id="sn-list"></div>
+    <div class="tool-empty" id="sn-empty" hidden>🔖 Noch keine Seriennummern — klicke <strong>SN generieren</strong></div>
+  </div>
 </div>
 
 <script>
@@ -1842,7 +1988,8 @@ function savedYears() {
 }
 
 function backupJson() {
-  return JSON.stringify({ app: 'stundenblatt', lastYear: state.year, years: savedYears() }, null, 2);
+  const tools = { rs: [...rsUsed], sn: { items: snItems, counter: snCounter } };
+  return JSON.stringify({ app: 'stundenblatt', lastYear: state.year, years: savedYears(), tools }, null, 2);
 }
 
 function exportBackup() {
@@ -1869,8 +2016,15 @@ async function importBackup(input) {
     alert('Diese Datei ist keine gültige Stundenblatt-Sicherung.');
     return;
   }
-  if (!confirm(`Die Daten für ${years.join(', ')} werden durch die Sicherung ersetzt. Fortfahren?`)) return;
+  // Empty tool lists in a backup leave the existing ones alone
+  const rs = cleanRs(backup.tools?.rs);
+  const sn = cleanSn(backup.tools?.sn);
+  const hasSn = sn.items.length > 0 || sn.counter > 0;
+  const replaced = [`Die Daten für ${years.join(', ')}`, rs.length && 'die Radsatznummern', hasSn && 'die SN-Einträge'].filter(Boolean).join(', ');
+  if (!confirm(`${replaced} werden durch die Sicherung ersetzt. Fortfahren?`)) return;
 
+  if (rs.length) { rsUsed = new Set(rs); rsSave(); }
+  if (hasSn) { snItems = sn.items; snCounter = sn.counter; snSave(); }
   years.forEach(y => localStorage.setItem(yearKey(y), JSON.stringify(backup.years[y])));
   const year = years.includes(String(backup.lastYear)) ? Number(backup.lastYear) : Math.max(...years.map(Number));
   localStorage.setItem(LAST_YEAR_KEY, year);
@@ -2187,8 +2341,159 @@ document.addEventListener('keydown', e => {
 });
 
 // =====================================================================
+// TOOLS: wheelset numbers (RS) and serial number generator (SN)
+// =====================================================================
+
+// The storage keys are those of the former Werkzeuge.html, so its entries carry over
+const RS_KEY = 'rs_used';
+const SN_KEY = 'sn_data';
+
+// Values are coerced because they may come from an imported file
+const cleanRs = list => (Array.isArray(list) ? list : []).filter(n => Number.isInteger(n) && n >= 1 && n <= 9999);
+const cleanSn = data => ({
+  items: (Array.isArray(data?.items) ? data.items : []).map(x => ({
+    id: Number(x?.id) || 0, sn: String(x?.sn || ''), time: String(x?.time || ''), done: !!x?.done, note: String(x?.note || '')
+  })),
+  counter: Number(data?.counter) || 0
+});
+
+let rsUsed = new Set();
+let rsView = 'free';
+let snItems = [];
+let snCounter = 0;
+let snFilter = 'all';
+
+function loadTools() {
+  try { rsUsed = new Set(cleanRs(JSON.parse(localStorage.getItem(RS_KEY)))); } catch(e) {}
+  try { ({ items: snItems, counter: snCounter } = cleanSn(JSON.parse(localStorage.getItem(SN_KEY)))); } catch(e) {}
+}
+
+function storeTool(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    scheduleAutoBackup();
+  } catch(e) {
+    showToast('⚠ Speichern fehlgeschlagen');
+  }
+}
+const rsSave = () => storeTool(RS_KEY, [...rsUsed]);
+const snSave = () => storeTool(SN_KEY, { items: snItems, counter: snCounter });
+
+// The 9999 number cards are only built when their page is opened
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${id}`));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
+  if (id === 'rs') rsRender();
+  if (id === 'sn') snRender();
+}
+
+const toggleBox = id => document.getElementById(id).classList.toggle('open');
+const closeBox = id => document.getElementById(id).classList.remove('open');
+
+function selectTab(button) {
+  button.parentElement.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === button));
+}
+
+function downloadCsv(rows, name) {
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const rsPad = n => String(n).padStart(4, '0');
+const rsLabel = n => 'RS / ' + rsPad(n);
+
+function rsAssign(n) { rsUsed.add(n); rsSave(); showToast(rsLabel(n) + ' → vergeben'); rsRender(); }
+function rsUnassign(n) { rsUsed.delete(n); rsSave(); showToast(rsLabel(n) + ' → wieder frei'); rsRender(); }
+function rsSetView(view, button) { rsView = view; selectTab(button); rsRender(); }
+function rsDoReset() { rsUsed.clear(); rsSave(); closeBox('rs-confirm'); showToast('Zurückgesetzt'); rsRender(); }
+
+function rsDoImport() {
+  const input = document.getElementById('rs-import-text');
+  const before = rsUsed.size;
+  input.value.split(/[\n,;]+/).forEach(line => {
+    const match = line.match(/\d{1,4}/);
+    const n = match ? Number(match[0]) : 0;
+    if (n >= 1) rsUsed.add(n);
+  });
+  rsSave();
+  closeBox('rs-import');
+  input.value = '';
+  showToast(`${rsUsed.size - before} Nummern importiert`);
+  rsRender();
+}
+
+function rsExport() {
+  const rows = [['Nr.', 'Seriennummer', 'Status']];
+  for (let i = 1; i <= 9999; i++) rows.push([i, rsLabel(i), rsUsed.has(i) ? 'Vergeben' : 'Frei']);
+  downloadCsv(rows, 'Radsatznummern.csv');
+}
+
+function rsRender() {
+  const q = document.getElementById('rs-search').value.replace(/\D/g, '');
+  document.getElementById('rs-used').textContent = rsUsed.size;
+  document.getElementById('rs-free').textContent = 9999 - rsUsed.size;
+  const cards = [];
+  for (let i = 1; i <= 9999; i++) {
+    const used = rsUsed.has(i);
+    if ((rsView === 'free' && used) || (rsView === 'used' && !used) || (q && !rsPad(i).includes(q))) continue;
+    cards.push(`<div class="rs-card${used ? ' used' : ''}"><span class="sn-label">${rsLabel(i)}</span>${used
+      ? `<button class="btn-unassign" onclick="rsUnassign(${i})" title="Wieder freigeben">↩</button>`
+      : `<button class="btn-assign" onclick="rsAssign(${i})">Vergeben</button>`}</div>`);
+  }
+  document.getElementById('rs-grid').innerHTML = cards.join('');
+  const empty = document.getElementById('rs-empty');
+  empty.hidden = cards.length > 0;
+  empty.textContent = q ? 'Keine Treffer.' : rsView === 'used' ? 'Noch keine vergeben.' : 'Alle Nummern vergeben!';
+}
+
+function snGenerate() {
+  snCounter++;
+  const now = new Date();
+  const time = now.toLocaleDateString('de-CH') + ' ' + now.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  snItems.unshift({ id: Date.now(), sn: 'SN-FOLGT-' + String(snCounter).padStart(3, '0'), time, done: false, note: '' });
+  snSave(); snRender();
+}
+function snToggle(id) { const item = snItems.find(x => x.id === id); if (item) { item.done = !item.done; snSave(); snRender(); } }
+function snRemove(id) { snItems = snItems.filter(x => x.id !== id); snSave(); snRender(); }
+function snNote(id, value) { const item = snItems.find(x => x.id === id); if (item) { item.note = value; snSave(); } }
+function snClearDone() { snItems = snItems.filter(x => !x.done); snSave(); snRender(); }
+function snSetFilter(filter, button) { snFilter = filter; selectTab(button); snRender(); }
+function snDoReset() { snItems = []; snCounter = 0; snSave(); closeBox('sn-confirm'); showToast('Zurückgesetzt'); snRender(); }
+
+function snExport() {
+  const rows = [['Nr.', 'Seriennummer', 'Status', 'Bemerkung', 'Erstellt']];
+  [...snItems].reverse().forEach((x, i) => rows.push([i + 1, x.sn, x.done ? 'Erledigt' : 'Offen', x.note, x.time]));
+  downloadCsv(rows, 'SN-Generator.csv');
+}
+
+function snRender() {
+  const total = snItems.length;
+  const done = snItems.filter(x => x.done).length;
+  document.getElementById('sn-total').textContent = total;
+  document.getElementById('sn-done').textContent = done;
+  document.getElementById('sn-open').textContent = total - done;
+  const visible = snItems.filter(x => snFilter === 'open' ? !x.done : snFilter === 'done' ? x.done : true);
+  document.getElementById('sn-empty').hidden = visible.length > 0;
+  document.getElementById('sn-list').innerHTML = visible.map(x => `
+    <div class="sn-row${x.done ? ' done' : ''}">
+      <span class="sn-idx">${total - snItems.indexOf(x)}</span>
+      <button class="check-btn" onclick="snToggle(${x.id})" title="Erledigt">${x.done ? '✓' : ''}</button>
+      <span class="sn-code">${escapeHtml(x.sn)}</span>
+      <input class="note-input" placeholder="Bemerkung…" value="${escapeHtml(x.note)}" oninput="snNote(${x.id},this.value)">
+      <span class="sn-time">${escapeHtml(x.time)}</span>
+      <button class="del-btn" onclick="snRemove(${x.id})" title="Löschen">✕</button>
+    </div>`).join('');
+}
+
+// =====================================================================
 // BOOT
 // =====================================================================
+
+loadTools();
 
 initState();
 try {
