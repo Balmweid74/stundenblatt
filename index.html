@@ -261,6 +261,24 @@
   .timer-sub { font-size: 11px; color: var(--muted); min-height: 15px; }
   .timer-tile.running .timer-sub { color: var(--text); }
 
+  /* Today and week, side by side where there is room */
+  .overview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+  .overview .project-bar { flex: 1 1 280px; min-width: 0; margin: 0; }
+  .ov-sum { float: right; font-family: 'Courier New', monospace; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--text); }
+  .ov-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .ov-card { background: var(--surface2); border-radius: 8px; padding: 7px 8px; }
+  .ov-label, .ov-note { font-size: 11px; color: var(--muted); }
+  .ov-value { font-size: 18px; font-weight: 700; }
+  .ov-track { height: 6px; margin: 12px 0 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .ov-fill { height: 100%; background: var(--green); }
+  .ov-percent { text-align: right; margin-bottom: 4px; }
+  .ov-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; }
+  .ov-row span + span { text-align: right; font-family: 'Courier New', monospace; font-weight: 600; }
+  .ov-row.today { background: var(--surface2); border-color: var(--accent); }
+  .overview .pos { color: var(--green); }
+  .overview .neg { color: var(--red); }
+  .overview .later { color: var(--muted); }
+
   /* Button strip */
   .actions { margin-bottom: 16px; }
   .actions summary { cursor: pointer; width: max-content; font-size: 12px; color: var(--muted); }
@@ -391,7 +409,7 @@
   }
 
   @media print {
-    .months-sidebar, .config-bar, .project-bar, .actions, .app-header, .block-edit, .proj-cols-bar { display: none !important; }
+    .months-sidebar, .config-bar, .project-bar, .overview, .actions, .app-header, .block-edit, .proj-cols-bar { display: none !important; }
     #page-time { display: block; height: auto; }
     .main { display: block; }
     .content { overflow: visible; padding: 0; }
@@ -406,7 +424,7 @@
   <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
   <div>
     <!-- raise the number with every new version -->
-    <h1>Stundenblatt <span class="app-version">V21</span></h1>
+    <h1>Stundenblatt <span class="app-version">V22</span></h1>
     <div class="subtitle">Arbeitszeiterfassung</div>
   </div>
   <div class="header-right">
@@ -1027,6 +1045,7 @@ function renderMonth(container, monthIdx) {
   container.innerHTML = `
     <div class="month-title">${m.name} ${state.year}</div>
     ${timerHtml()}
+    <div class="overview">${overviewHtml()}</div>
     <div class="summary-row">
       <div class="summary-card">
         <div class="label">Ist</div>
@@ -1689,6 +1708,113 @@ function timerHtml() {
 
 function updateElapsed() {
   document.querySelectorAll('.timer-elapsed').forEach(el => { el.textContent = elapsedText(Number(el.dataset.start)); });
+  updateOverview();
+}
+
+// =====================================================================
+// OVERVIEW: today and the current week against the target
+// =====================================================================
+
+// Whether the two boxes are unfolded; remembered on this device
+const OVERVIEW_KEYS = { today: 'stundenblatt_v1_todayOpen', week: 'stundenblatt_v1_weekOpen' };
+const overviewOpen = { today: true, week: true };
+Object.entries(OVERVIEW_KEYS).forEach(([box, key]) => {
+  try { overviewOpen[box] = localStorage.getItem(key) !== '0'; } catch(e) {}
+});
+
+function rememberOverview(box, open) {
+  overviewOpen[box] = open;
+  try { localStorage.setItem(OVERVIEW_KEYS[box], open ? '1' : '0'); } catch(e) {}
+}
+
+// The day as it would be if the stopwatch stopped now; the stored day stays untouched
+function withRunningTime(day, now) {
+  const timer = readTimer();
+  if (!timer) return day;
+  const start = new Date(timer.start);
+  const from = start.getHours() * 60 + start.getMinutes();
+  const to = now.getHours() * 60 + now.getMinutes();
+  if (start.toDateString() !== now.toDateString() || dayOf(start) !== day || to <= from || isIncomplete(dayBlocks(day))) return day;
+  const live = { ...day };
+  addTimedWork(live, from, to, -1);
+  return live;
+}
+
+const signedHHMM = mins => (mins > 0 ? '+' : '') + minToHHMM(mins);
+const saldoClass = mins => mins >= 0 ? 'pos' : 'neg';
+
+// The three cards and the bar, the same for the day and the week
+function targetHtml(ist, soll, saldo, openNote, saldoNote, barName) {
+  const open = Math.max(0, soll - ist);
+  const percent = soll ? Math.round(ist / soll * 100) : 100;
+  const card = (label, value, note, cls = '') =>
+    `<div class="ov-card"><div class="ov-label">${label}</div><div class="ov-value ${cls}">${value}</div><div class="ov-note">${note}</div></div>`;
+  return `
+    <div class="ov-cards">
+      ${card('Ist', minToHHMM(ist), `von ${minToHHMM(soll)}`)}
+      ${card('Noch offen', minToHHMM(open), open ? openNote : 'Soll erreicht')}
+      ${card('Stand', signedHHMM(saldo), saldoNote, saldoClass(saldo))}
+    </div>
+    <div class="ov-track"><div class="ov-fill" style="width:${Math.min(100, percent)}%"></div></div>
+    <div class="ov-note ov-percent">${soll ? `${percent}% vom ${barName}` : 'Kein Soll'}</div>`;
+}
+
+function overviewBox(box, title, sum, body) {
+  return `
+    <details class="project-bar" ${overviewOpen[box] ? 'open' : ''} ontoggle="rememberOverview('${box}', this.open)">
+      <summary>${title} <span class="ov-sum">${sum}</span></summary>
+      ${body}
+    </details>`;
+}
+
+// Empty for other years, as there is no "today" in them
+function overviewHtml() {
+  const now = new Date();
+  if (now.getFullYear() !== state.year) return '';
+  const today = dayOf(now);
+
+  // Monday to Friday of this week; days belonging to another year are left out
+  const week = [0, 1, 2, 3, 4]
+    .map(i => new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7 + i))
+    .filter(date => date.getFullYear() === state.year)
+    .map(date => {
+      const day = dayOf(date);
+      const calc = calcDay(day === today ? withRunningTime(day, now) : day);
+      const later = date > now;
+      return { day, ...calc, later };
+    });
+
+  const todayCalc = calcDay(withRunningTime(today, now));
+  const sum = (list, key) => list.reduce((total, d) => total + d[key], 0);
+  const weekIst = sum(week, 'istMins');
+  const weekSoll = sum(week, 'sollMins');
+  const weekSaldo = sum(week.filter(d => !d.later), 'saldoMins');
+
+  const rows = week.map(d => {
+    const empty = d.later && !d.istMins;
+    return `
+      <div class="ov-row${d.day === today ? ' today' : ''}${empty ? ' later' : ''}">
+        <span>${WEEKDAYS[d.day.dayOfWeek]}</span>
+        <span>${empty ? '–' : minToHHMM(d.istMins)}</span>
+        <span class="${empty ? '' : saldoClass(d.saldoMins)}">${empty ? '–' : signedHHMM(d.saldoMins)}</span>
+      </div>`;
+  }).join('');
+
+  return overviewBox('today', 'Heute',
+      `<span class="${saldoClass(todayCalc.saldoMins)}">${signedHHMM(todayCalc.saldoMins)}</span>`,
+      targetHtml(todayCalc.istMins, todayCalc.sollMins, todayCalc.saldoMins, 'bis zum Soll', 'heute', 'Tagessoll'))
+    + overviewBox('week', 'Woche',
+      `${minToHHMM(weekIst)} / ${minToHHMM(weekSoll)}`,
+      targetHtml(weekIst, weekSoll, weekSaldo, 'bis Freitag', 'bis heute', 'Wochensoll') + rows);
+}
+
+// Follows the running stopwatch; replaced only when a value changed, so that focus is not lost needlessly
+let overviewShown = '';
+function updateOverview() {
+  const box = document.querySelector('.overview');
+  if (!box || !readTimer()) return;
+  const html = overviewHtml();
+  if (html !== overviewShown) box.innerHTML = overviewShown = html;
 }
 
 // =====================================================================
